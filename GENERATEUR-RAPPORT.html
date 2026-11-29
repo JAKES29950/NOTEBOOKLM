@@ -12,7 +12,6 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
       --bg: #11192e;
@@ -380,7 +379,7 @@
           <option value="handball">🤾 Handball (60')</option>
         </select>
         <input type="file" id="pdfInput" accept=".pdf,application/pdf" title="Télécharger la feuille de match PDF">
-        <button class="btn btn-primary" id="btnExtractPdf" onclick="analyserPDF()">📄 Analyser le PDF (Gauche/Droite)</button>
+        <button class="btn btn-primary" id="btnExtractPdf" onclick="analyserPDF()">📄 Analyser le PDF (V2)</button>
         <button class="btn btn-secondary" onclick="basculerZoneTexte()">📋 Coller texte</button>
       </div>
       <div class="tool-group">
@@ -392,7 +391,7 @@
     </div>
 
     <div id="pasteBox">
-      <textarea id="rawPasteInput" placeholder="Zone de vérification ou collage manuel (format : GAUCHE: 5' T. LEMANIER (Pénalité) | DROITE: (Essai) M. JAMGOTCHIAN 16')"></textarea>
+      <textarea id="rawPasteInput" placeholder="Zone de vérification ou collage manuel"></textarea>
       <div class="tool-group">
         <button class="btn btn-success" onclick="analyserTexteColle()">⚡ Extraire les actions collées</button>
         <button class="btn btn-secondary" onclick="basculerZoneTexte()">Fermer</button>
@@ -423,7 +422,7 @@
     </div>
 
     <div id="loader">
-      <span id="loaderText">⏳ Analyse des colonnes gauche (Domicile) et droite (Visiteur)...</span>
+      <span id="loaderText">⏳ Lecture de la feuille de match V2 en cours...</span>
       <button class="btn btn-danger" style="margin-left:12px;" onclick="annulerAnalyse()">✖ Annuler</button>
     </div>
   </div>
@@ -875,9 +874,8 @@
     reader.readAsText(file);
   }
 
-  // Détecte le type d'action et les points, et ignore les remplacements (ex: "J. TEHOIRI (Y. LE GUENNEC)")
-  function detecterTypeAction(texteLigne) {
-    const low = texteLigne.toLowerCase();
+  function detecterTypeAction(texte) {
+    const low = texte.toLowerCase();
     if (/\(\s*essai\s*\)|\bessai\b/.test(low)) return { type: "Essai", pts: 5 };
     if (/\(\s*transformation\s*\)|\(\s*transfo\s*\)|\btransfo/.test(low)) return { type: "Transfo", pts: 2 };
     if (/\(\s*p[ée]nalit[ée]\s*\)|\bp[ée]nalit[ée]\b/.test(low)) return { type: "Pénalité", pts: 3 };
@@ -886,178 +884,171 @@
     if (low.includes("carton blanc")) return { type: "Carton blanc", pts: 0 };
     if (low.includes("carton jaune") || low.includes("2 min")) return { type: "Carton jaune", pts: 0 };
     if (low.includes("carton rouge")) return { type: "Carton rouge", pts: 0 };
-    return null; // Ignore les remplacements et lignes non scorantes
+    return null;
   }
 
-  // Extrait le nom du joueur en retirant la minute et le libellé entre parenthèses
-  function extraireNomJoueur(texteLigne) {
-    let propre = texteLigne
+  // Découpe une ligne contenant éventuellement plusieurs actions distinctes (ex: "T. LEMANIER (Transformation) H. ANSQUER (Essai)")
+  function eclaterActionsSurLigne(ligne) {
+    const netto = ligne.replace(/[←→☐]/g, " ").replace(/\s+/g, " ").trim();
+    const parts = netto.split(/(?=\(\s*(?:Essai|Transformation|Transfo|P[ée]nalit[ée]|Drop|But)\s*\))|(?<=Essai\s*\)|Transformation\s*\)|Transfo\s*\)|P[ée]nalit[ée]\s*\)|Drop\s*\)|But\s*\))\s+(?=[A-ZÀ-ÖØ-Þ])/i);
+    return parts.map(p => p.trim()).filter(Boolean);
+  }
+
+  function extraireNomJoueur(texte) {
+    return texte
       .replace(/(?:^|\s)['’]?\d{1,3}\s*['’]?(?=\s|$)/g, " ")
       .replace(/\(\s*(?:Essai|Transformation|Transfo|P[ée]nalit[ée]|Drop|But)\s*\)/gi, " ")
       .replace(/Carton\s+(?:blanc|jaune|rouge)/gi, " ")
+      .replace(/[←→☐]/g, " ")
       .replace(/\s+/g, " ")
       .trim();
-    return propre.length >= 3 ? propre : "";
   }
 
-  // Analyse les lignes d'une colonne ("home" à gauche ou "away" à droite)
-  function analyserColonne(lignes, team) {
-    const events = [];
-    // Regroupe les éléments d'une même entrée verticale si la minute et l'action sont sur 2 lignes proches
-    const blocs = [];
-    for (let i = 0; i < lignes.length; i++) {
-      const cur = lignes[i];
-      const next = lignes[i + 1];
-      const hasMinCur = /(?:^|\s)['’]?\d{1,3}\s*['’]?(?:\s|$)/.test(cur.text);
-      const hasActCur = detecterTypeAction(cur.text) !== null;
-
-      if (next && Math.abs(cur.y - next.y) <= 18) {
-        const hasMinNext = /(?:^|\s)['’]?\d{1,3}\s*['’]?(?:\s|$)/.test(next.text);
-        const hasActNext = detecterTypeAction(next.text) !== null;
-        if ((hasMinCur && !hasActCur && hasActNext) || (!hasMinCur && hasActCur && hasMinNext)) {
-          blocs.push(cur.text + " " + next.text);
-          i++;
-          continue;
-        }
-      }
-      blocs.push(cur.text);
+  function trouverMinuteProche(yCible, listeMinutes) {
+    if (!listeMinutes.length) return null;
+    // Priorité aux minutes situées sur la même ligne horizontale (|dy| <= 12)
+    const memeLigne = listeMinutes.filter(m => Math.abs(m.y - yCible) <= 12);
+    if (memeLigne.length) {
+      memeLigne.sort((a, b) => Math.abs(a.y - yCible) - Math.abs(b.y - yCible));
+      return memeLigne[0].min;
     }
-
-    blocs.forEach(ligne => {
-      const action = detecterTypeAction(ligne);
-      if (!action) return; // Ignore les remplacements
-
-      // Cherche la minute au début (ex: "5'", "'7", "31'") ou à la fin (ex: "16'", "62'", "75'")
-      const mStart = ligne.match(/^\s*['’]?(\d{1,3})\s*['’]?\b/);
-      const mEnd = ligne.match(/\b['’]?(\d{1,3})\s*['’]?\s*$/);
-      const mAny = ligne.match(/(?:^|\s)['’]?(\d{1,3})\s*['’](?:\s|$)/);
-      const rawMin = mStart ? mStart[1] : (mEnd ? mEnd[1] : (mAny ? mAny[1] : null));
-      if (!rawMin) return;
-
-      const min = parseInt(rawMin, 10);
-      if (min <= 0 || min > 130) return;
-
-      const player = extraireNomJoueur(ligne);
-      events.push({
-        min,
-        team,
-        type: action.type,
-        player,
-        pts: action.pts
-      });
-    });
-
-    return events;
+    // Sinon minute la plus proche verticalement
+    let best = listeMinutes[0];
+    let bestDist = Math.abs(best.y - yCible);
+    for (const m of listeMinutes) {
+      const d = Math.abs(m.y - yCible);
+      if (d < bestDist) {
+        best = m;
+        bestDist = d;
+      }
+    }
+    return bestDist <= 28 ? best.min : null;
   }
 
-  // Lecture géométrique 2 colonnes (Gauche = Domicile, Droite = Visiteur) via PDF.js
-  async function extraireDepuisPDFColonnes(file, loaderText) {
+  // Extraction V2 : colonne Temps centrale + Équipe recevante (gauche) / Équipe visiteuse (droite)
+  async function extraireDepuisPDFV2(file, loaderText) {
     const arrayBuffer = await file.arrayBuffer();
     const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-    const gaucheLignes = [];
-    const droiteLignes = [];
-    let texteBrutDebug = "";
+    const allEvents = [];
     let titreDetecte = "";
+    let debugText = "";
 
     for (let p = 1; p <= pdf.numPages; p++) {
-      loaderText.textContent = `⏳ Lecture des colonnes gauche/droite page ${p}/${pdf.numPages}...`;
+      loaderText.textContent = `⏳ Analyse V2 page ${p}/${pdf.numPages}...`;
       const page = await pdf.getPage(p);
       const viewport = page.getViewport({ scale: 1.0 });
-      const midX = viewport.width * 0.50;
+      const w = viewport.width;
       const content = await page.getTextContent();
 
-      // Tri de haut en bas (y décroissant dans PDF.js), puis gauche à droite
       const items = content.items
         .map(it => ({
           str: (it.str || "").trim(),
           x: it.transform[4],
-          y: it.transform[5],
-          w: it.width || 0
+          y: it.transform[5]
         }))
         .filter(it => it.str.length > 0);
 
-      // Détecte le titre de la compétition si présent
       items.forEach(it => {
-        if (!titreDetecte && /f[ée]d[ée]rale|r[ée]gional|district|poule|journ[ée]e/i.test(it.str) && it.str.length > 12) {
+        if (!titreDetecte && /f[ée]d[ée]rale|r[ée]gional|district|poule|journ[ée]e/i.test(it.str) && it.str.length > 10) {
           titreDetecte = it.str;
         }
       });
 
-      // Regroupe les fragments situés sur la même ligne horizontale ET dans la même moitié de page
-      const regrouperCote = (coteItems) => {
-        coteItems.sort((a, b) => (Math.abs(b.y - a.y) > 5 ? b.y - a.y : a.x - b.x));
+      // Repère les cellules de minute (ex: "5'", "7'", "31'", "80'") dans la zone centrale (environ 35% à 68% de la largeur)
+      const minutesPage = [];
+      items.forEach(it => {
+        const m = it.str.match(/^['’]?(\d{1,3})\s*['’]$/);
+        if (m && it.x >= w * 0.32 && it.x <= w * 0.72) {
+          const val = parseInt(m[1], 10);
+          if (val > 0 && val <= 130) {
+            minutesPage.push({ min: val, x: it.x, y: it.y });
+          }
+        }
+      });
+
+      // Détermine la borne de la colonne Temps si détectée, sinon milieu de page
+      const minXTemps = minutesPage.length ? Math.min(...minutesPage.map(m => m.x)) - 8 : w * 0.44;
+      const maxXTemps = minutesPage.length ? Math.max(...minutesPage.map(m => m.x)) + 32 : w * 0.56;
+
+      const regrouperLignes = (liste) => {
+        liste.sort((a, b) => (Math.abs(b.y - a.y) > 6 ? b.y - a.y : a.x - b.x));
         const lignes = [];
-        coteItems.forEach(it => {
-          const derniere = lignes[lignes.length - 1];
-          if (derniere && Math.abs(derniere.y - it.y) <= 5) {
-            derniere.text += " " + it.str;
+        liste.forEach(it => {
+          const last = lignes[lignes.length - 1];
+          if (last && Math.abs(last.y - it.y) <= 6) {
+            last.text += " " + it.str;
           } else {
-            lignes.push({ y: it.y, text: it.str, page: p });
+            lignes.push({ y: it.y, text: it.str });
           }
         });
         return lignes;
       };
 
-      const leftItems = items.filter(it => (it.x + it.w * 0.3) < midX);
-      const rightItems = items.filter(it => (it.x + it.w * 0.3) >= midX);
+      const lignesGauche = regrouperLignes(items.filter(it => it.x < minXTemps));
+      const lignesDroite = regrouperLignes(items.filter(it => it.x > maxXTemps));
 
-      const lGauche = regrouperCote(leftItems);
-      const lDroite = regrouperCote(rightItems);
+      const traiterCote = (lignes, team) => {
+        lignes.forEach(l => {
+          const sousActions = eclaterActionsSurLigne(l.text);
+          sousActions.forEach(sa => {
+            const act = detecterTypeAction(sa);
+            if (!act) return;
+            const minAssociee = trouverMinuteProche(l.y, minutesPage);
+            if (!minAssociee) return;
+            allEvents.push({
+              min: minAssociee,
+              team,
+              type: act.type,
+              player: extraireNomJoueur(sa),
+              pts: act.pts
+            });
+          });
+        });
+      };
 
-      gaucheLignes.push(...lGauche);
-      droiteLignes.push(...lDroite);
+      traiterCote(lignesGauche, "home");
+      traiterCote(lignesDroite, "away");
 
-      texteBrutDebug += `=== PAGE ${p} - GAUCHE (DOMICILE) ===\n` + lGauche.map(l => l.text).join("\n") + "\n\n";
-      texteBrutDebug += `=== PAGE ${p} - DROITE (EXTÉRIEUR) ===\n` + lDroite.map(l => l.text).join("\n") + "\n\n";
+      debugText += `--- Page ${p} (Recevante / Gauche) ---\n` + lignesGauche.map(l => l.text).join("\n") + "\n\n";
+      debugText += `--- Page ${p} (Visiteuse / Droite) ---\n` + lignesDroite.map(l => l.text).join("\n") + "\n\n";
     }
 
-    const evHome = analyserColonne(gaucheLignes, "home");
-    const evAway = analyserColonne(droiteLignes, "away");
-
-    return {
-      events: [...evHome, ...evAway],
-      titreDetecte,
-      texteBrutDebug: texteBrutDebug.trim()
-    };
+    return { events: allEvents, titreDetecte, debugText: debugText.trim() };
   }
 
   function analyserTexteColle() {
     const raw = document.getElementById("rawPasteInput").value.trim();
-    if (!raw) return alert("Collez d'abord le texte contenant les actions.");
-
-    const lignes = raw.split(/\r?\n/).map(t => t.trim()).filter(Boolean);
-    let coteCourant = "home";
-    const evTous = [];
+    if (!raw) return alert("Collez d'abord le texte.");
+    const lignes = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    let team = "home";
+    let currentMin = null;
+    const evs = [];
 
     lignes.forEach(l => {
-      const low = l.toLowerCase();
-      if (low.includes("droite") || low.includes("extérieure") || low.includes("exterieure") || low.includes("visiteur")) {
-        coteCourant = "away";
-        return;
-      }
-      if (low.includes("gauche") || low.includes("domicile")) {
-        coteCourant = "home";
-        return;
-      }
-      // Si la ligne se termine par une minute (format colonne droite), on l'attribue à l'extérieur
-      const coteLigne = /\(\s*(?:Essai|Transformation|Transfo|P[ée]nalit[ée]|Drop|But)\s*\)|^Carton\s+(?:blanc|jaune|rouge)\s+\d+/i.test(l)
-        ? "away"
-        : coteCourant;
-      const res = analyserColonne([{ y: 0, text: l }], coteLigne);
-      evTous.push(...res);
+      if (l.toLowerCase().includes("visiteuse") || l.toLowerCase().includes("droite")) { team = "away"; return; }
+      if (l.toLowerCase().includes("recevante") || l.toLowerCase().includes("gauche")) { team = "home"; return; }
+      const mOnly = l.match(/^['’]?(\d{1,3})\s*['’]$/);
+      if (mOnly) { currentMin = parseInt(mOnly[1], 10); return; }
+
+      eclaterActionsSurLigne(l).forEach(sa => {
+        const act = detecterTypeAction(sa);
+        const mInline = sa.match(/(?:^|\s)['’]?(\d{1,3})\s*['’]?(?:\s|$)/);
+        const min = mInline ? parseInt(mInline[1], 10) : currentMin;
+        if (act && min) {
+          evs.push({ min, team, type: act.type, player: extraireNomJoueur(sa), pts: act.pts });
+        }
+      });
     });
 
-    if (!evTous.length) {
-      return alert("Aucune action reconnue. Exemple attendu : 5' T. LEMANIER (Pénalité) ou (Essai) M. JAMGOTCHIAN 16'");
-    }
-    matchData.events = reconstruireEvenements(evTous);
+    if (!evs.length) return alert("Aucune action reconnue.");
+    matchData.events = reconstruireEvenements(evs);
     toutActualiser();
     document.getElementById("pasteBox").style.display = "none";
   }
 
   async function analyserPDF() {
     const fileInput = document.getElementById("pdfInput");
-    if (!fileInput.files.length) return alert("Veuillez sélectionner la feuille de match PDF.");
+    if (!fileInput.files.length) return alert("Veuillez sélectionner le fichier PDF.");
 
     cancelledByUser = false;
     const loader = document.getElementById("loader");
@@ -1069,26 +1060,23 @@
 
     try {
       const file = fileInput.files[0];
-      const resultat = await extraireDepuisPDFColonnes(file, loaderText);
-
+      const res = await extraireDepuisPDFV2(file, loaderText);
       if (cancelledByUser) return;
 
-      if (resultat.titreDetecte) {
-        matchData.competition = resultat.titreDetecte;
+      if (res.titreDetecte) {
+        matchData.competition = res.titreDetecte;
       }
 
-      if (!resultat.events.length) {
-        document.getElementById("rawPasteInput").value = resultat.texteBrutDebug || "Aucun texte natif détecté dans ce PDF.";
+      if (!res.events.length) {
+        document.getElementById("rawPasteInput").value = res.debugText || "Aucun texte détecté.";
         document.getElementById("pasteBox").style.display = "block";
-        throw new Error("Aucune action scorante détectée automatiquement. Le texte extrait par colonne a été affiché ci-dessus pour contrôle.");
+        throw new Error("Aucune action reconnue : le texte extrait par colonne a été placé dans la zone ci-dessus.");
       }
 
-      matchData.events = reconstruireEvenements(resultat.events);
+      matchData.events = reconstruireEvenements(res.events);
       toutActualiser();
     } catch (err) {
-      if (!cancelledByUser) {
-        alert(err.message);
-      }
+      if (!cancelledByUser) alert(err.message);
     } finally {
       loader.style.display = "none";
       btnExtract.disabled = false;
