@@ -378,7 +378,7 @@
           <option value="handball">🤾 Handball (60')</option>
         </select>
         <input type="file" id="pdfInput" accept=".pdf,application/pdf" title="Télécharger la feuille de match PDF">
-        <button class="btn btn-primary" id="btnExtractPdf" onclick="analyserPDF()">📄 Analyser le PDF (V3.1)</button>
+        <button class="btn btn-primary" id="btnExtractPdf" onclick="analyserPDF()">📄 Analyser le PDF (V3.2)</button>
         <button class="btn btn-secondary" onclick="basculerZoneTexte()">📋 Coller texte</button>
       </div>
       <div class="tool-group">
@@ -870,7 +870,7 @@
 
   function extraireNomJoueur(texte) {
     let s = nettoyerSymbolesPDF(texte)
-      .replace(/(?:^|\s)['’]?\d{1,3}\s*['’]?(?=\s|$)/g, " ")
+      .replace(/(?:^|\s)['’]?\d{1,3}\s*['’°]?(?=\s|$)/g, " ")
       .replace(/\(\s*(?:Essai|Transformation|Transfo|P[ée]nalit[ée]|Drop|But)\s*\)/gi, " ")
       .replace(/Carton\s+(?:blanc|jaune|rouge)/gi, " ")
       .replace(/\s+/g, " ")
@@ -893,6 +893,13 @@
     return matches;
   }
 
+  // Découpe les actions distinctes collées sur une même ligne (ex: essai + carton ou deux essais)
+  function separerFragmentsActions(texteLigne) {
+    const clean = nettoyerSymbolesPDF(texteLigne);
+    const parts = clean.split(/(?=\(\s*(?:Essai|Transformation|Transfo|P[ée]nalit[ée]|Drop|But)\s*\)|Carton\s+(?:blanc|jaune|rouge))/i);
+    return parts.map(p => p.trim()).filter(Boolean);
+  }
+
   async function extraireDepuisPDFV3(file, loaderText) {
     const arrayBuffer = await file.arrayBuffer();
     const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
@@ -903,7 +910,7 @@
     let debugText = "";
 
     for (let p = 1; p <= pdf.numPages; p++) {
-      loaderText.textContent = `⏳ Analyse V3.1 page ${p}/${pdf.numPages}...`;
+      loaderText.textContent = `⏳ Analyse V3.2 page ${p}/${pdf.numPages}...`;
       const page = await pdf.getPage(p);
       const viewport = page.getViewport({ scale: 1.0 });
       const w = viewport.width;
@@ -925,11 +932,12 @@
       if (!homeDetecte && /Rugby Aulnay Club/i.test(joinedPage)) homeDetecte = "Rugby Aulnay Club";
       if (!awayDetecte && /Rugby Union Dunkerque Littoral/i.test(joinedPage)) awayDetecte = "Rugby Union Dunkerque Littoral";
 
-      items.sort((a, b) => (Math.abs(b.y - a.y) > 5 ? b.y - a.y : a.x - b.x));
+      // Regroupe par lignes horizontales proches (|dy| <= 4.5)
+      items.sort((a, b) => (Math.abs(b.y - a.y) > 4.5 ? b.y - a.y : a.x - b.x));
       const lignes = [];
       items.forEach(it => {
         const last = lignes[lignes.length - 1];
-        if (last && Math.abs(last.y - it.y) <= 5) {
+        if (last && Math.abs(last.y - it.y) <= 4.5) {
           last.parts.push(it);
         } else {
           lignes.push({ y: it.y, parts: [it] });
@@ -953,44 +961,49 @@
           return;
         }
 
-        const act = detecterTypeAction(texteLigne);
-        if (!act) return;
+        const fragments = separerFragmentsActions(texteLigne);
+        fragments.forEach(frag => {
+          const act = detecterTypeAction(frag);
+          if (!act) return;
 
-        let minAction = null;
-        const minsLigne = extraireMinutesDepuisChaine(texteLigne);
-        if (minsLigne.length) {
-          minAction = minsLigne[0];
-        } else {
-          const sameY = minutesDispo.filter(m => Math.abs(m.y - l.y) <= 7);
-          if (sameY.length) {
-            const actPart = l.parts.find(pt => detecterTypeAction(pt.str) !== null) || l.parts[0];
-            sameY.sort((a, b) => Math.abs(a.x - actPart.x) - Math.abs(b.x - actPart.x));
-            minAction = sameY[0].min;
+          let minAction = null;
+          const minsFrag = extraireMinutesDepuisChaine(frag);
+          const minsLigne = extraireMinutesDepuisChaine(texteLigne);
+          if (minsFrag.length) {
+            minAction = minsFrag[minsFrag.length - 1];
+          } else if (minsLigne.length) {
+            minAction = minsLigne[0];
           } else {
-            const proches = minutesDispo
-              .map(m => ({ ...m, dist: Math.abs(m.y - l.y) }))
-              .filter(m => m.dist <= 20)
-              .sort((a, b) => a.dist - b.dist);
-            if (proches.length) minAction = proches[0].min;
+            const sameY = minutesDispo.filter(m => Math.abs(m.y - l.y) <= 7);
+            if (sameY.length) {
+              sameY.sort((a, b) => Math.abs(a.x - w * 0.75) - Math.abs(b.x - w * 0.75));
+              minAction = sameY[0].min;
+            } else {
+              const proches = minutesDispo
+                .map(m => ({ ...m, dist: Math.abs(m.y - l.y) }))
+                .filter(m => m.dist <= 18)
+                .sort((a, b) => a.dist - b.dist);
+              if (proches.length) minAction = proches[0].min;
+            }
           }
-        }
 
-        if (!minAction) return;
+          if (!minAction) return;
 
-        const actPart = l.parts.find(pt => detecterTypeAction(pt.str) !== null) || l.parts[0];
-        const estDroite =
-          /\bO\s+\d{1,3}\s*['’°]?/i.test(texteLigne) ||
-          /^\(\s*(?:Essai|Transformation|Transfo|P[ée]nalit[ée]|Drop|But)\s*\)/i.test(texteLigne) ||
-          (actPart && actPart.x > w * 0.52);
+          const actPart = l.parts.find(pt => detecterTypeAction(pt.str) !== null) || l.parts[l.parts.length - 1];
+          const estDroite =
+            /\bO\s+\d{1,3}\s*['’°]?/i.test(frag) ||
+            /^\(\s*(?:Essai|Transformation|Transfo|P[ée]nalit[ée]|Drop|But)\s*\)/i.test(frag) ||
+            (actPart && actPart.x > w * 0.50);
 
-        const team = estDroite ? "away" : "home";
+          const team = estDroite ? "away" : "home";
 
-        events.push({
-          min: minAction,
-          team,
-          type: act.type,
-          player: extraireNomJoueur(texteLigne),
-          pts: act.pts
+          events.push({
+            min: minAction,
+            team,
+            type: act.type,
+            player: extraireNomJoueur(frag),
+            pts: act.pts
+          });
         });
       });
     }
@@ -1014,11 +1027,15 @@
     lignes.forEach(l => {
       const mins = extraireMinutesDepuisChaine(l);
       if (mins.length) currentMin = mins[0];
-      const act = detecterTypeAction(l);
-      if (act && currentMin) {
-        const team = /\bO\s+\d{1,3}\s*['’°]?/i.test(l) ? "away" : "home";
-        evs.push({ min: currentMin, team, type: act.type, player: extraireNomJoueur(l), pts: act.pts });
-      }
+      separerFragmentsActions(l).forEach(frag => {
+        const act = detecterTypeAction(frag);
+        const minsFrag = extraireMinutesDepuisChaine(frag);
+        const min = minsFrag.length ? minsFrag[0] : currentMin;
+        if (act && min) {
+          const team = /\bO\s+\d{1,3}\s*['’°]?/i.test(frag) || /^\(\s*(?:Essai|Transformation|Transfo|P[ée]nalit[ée]|Drop|But)\s*\)/i.test(frag) ? "away" : "home";
+          evs.push({ min, team, type: act.type, player: extraireNomJoueur(frag), pts: act.pts });
+        }
+      });
     });
 
     if (!evs.length) return alert("Aucune action reconnue.");
