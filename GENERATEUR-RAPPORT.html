@@ -4,36 +4,49 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Studio Analyse Match IA - NewsOuest / Fil-IA</title>
+
+  <!-- Favicon Chronomètre 3D Multi-Support (SVG Data URI + Apple Touch) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%237dd3fc'/%3E%3Cstop offset='55%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%230c4a6e'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x='26' y='2' width='12' height='7' rx='3' fill='%23f59e0b'/%3E%3Cpath d='M48 12l5-5 4 4-5 5z' fill='%23fb923c'/%3E%3Ccircle cx='32' cy='35' r='26' fill='url(%23g)' stroke='%23f8fafc' stroke-width='3'/%3E%3Ccircle cx='32' cy='35' r='20' fill='%230f172a'/%3E%3Cpath d='M32 19v16l11 7' stroke='%2338bdf8' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='32' cy='35' r='3.5' fill='%23facc15'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Crect x='26' y='4' width='12' height='6' rx='3' fill='%23f59e0b'/%3E%3Ccircle cx='32' cy='36' r='24' fill='%230284c7' stroke='%23ffffff' stroke-width='3'/%3E%3Ccircle cx='32' cy='36' r='18' fill='%230f172a'/%3E%3Cpath d='M32 21v15l10 6' stroke='%2338bdf8' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='32' cy='36' r='3.5' fill='%23facc15'/%3E%3C/svg%3E">
+
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #162032;
-      --card-alt: #1e293b;
+      --bg: #11192e;
+      --card: linear-gradient(145deg, #22304c 0%, #162036 100%);
       --text: #f8fafc;
-      --muted: #94a3b8;
+      --muted: #a5b4fc;
       --home: #38bdf8;
       --away: #fb923c;
       --accent: #22c55e;
-      --border: #2d3b55;
+      --border: rgba(255, 255, 255, 0.14);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
+      font-family: 'Segoe UI', 'Nunito', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1e2d4d 0%, #0c1222 100%);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.55;
       padding: 16px;
+      min-height: 100vh;
     }
     .container { max-width: 1180px; margin: 0 auto; }
 
+    /* Surfaces & Cartes Relief 3D Pixar */
+    .pixar-card {
+      background: var(--card);
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 14px 28px rgba(0, 0, 0, 0.45),
+        inset 0 2px 3px rgba(255, 255, 255, 0.22),
+        inset 0 -4px 8px rgba(0, 0, 0, 0.35);
+      padding: 20px;
+    }
+
     /* Barre d'outils IA & Paramètres */
     .toolbar {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px 20px;
       margin-bottom: 20px;
       display: flex;
       flex-wrap: wrap;
@@ -42,240 +55,305 @@
       justify-content: space-between;
     }
     .tool-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
     input[type="password"], select, input[type="file"] {
-      background: var(--bg);
+      background: linear-gradient(180deg, #0d1424 0%, #162138 100%);
       color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 3px 6px rgba(0,0,0,0.55), 0 1px 0 rgba(255,255,255,0.1);
+      padding: 9px 14px;
+      border-radius: 14px;
       font-size: 0.88rem;
+      font-weight: 600;
     }
+
+    /* Boutons 3D Bombés Style Pixar */
     .btn {
       border: none;
-      padding: 9px 15px;
-      border-radius: 8px;
-      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 16px;
+      font-weight: 800;
       cursor: pointer;
       font-size: 0.88rem;
-      transition: transform 0.15s, opacity 0.15s;
+      letter-spacing: 0.3px;
+      position: relative;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
+      text-shadow: 0 1px 1px rgba(255,255,255,0.35);
     }
-    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
-    .btn-primary { background: var(--home); color: #0b1120; }
-    .btn-success { background: var(--accent); color: #0b1120; }
-    .btn-warning { background: var(--away); color: #0b1120; }
-    .btn-ghost { background: var(--card-alt); color: var(--text); border: 1px solid var(--border); }
+    .btn:hover { transform: translateY(-2px) scale(1.02); }
+    .btn:active { transform: translateY(3px) scale(0.98); }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #7dd3fc 0%, #0284c7 100%);
+      color: #061826;
+      box-shadow: 0 6px 0 #075985, 0 10px 18px rgba(2, 132, 199, 0.4), inset 0 2px 3px rgba(255,255,255,0.7);
+    }
+    .btn-primary:active { box-shadow: 0 2px 0 #075985, inset 0 2px 4px rgba(0,0,0,0.3); }
+
+    .btn-success {
+      background: linear-gradient(180deg, #86efac 0%, #16a34a 100%);
+      color: #052210;
+      box-shadow: 0 5px 0 #14532d, 0 8px 15px rgba(22, 163, 74, 0.35), inset 0 2px 3px rgba(255,255,255,0.7);
+      padding: 7px 14px;
+    }
+    .btn-success:active { box-shadow: 0 2px 0 #14532d; }
+
+    .btn-warning {
+      background: linear-gradient(180deg, #fdba74 0%, #ea580c 100%);
+      color: #260d02;
+      box-shadow: 0 6px 0 #9a3412, 0 10px 18px rgba(234, 88, 12, 0.4), inset 0 2px 3px rgba(255,255,255,0.7);
+    }
+    .btn-warning:active { box-shadow: 0 2px 0 #9a3412; }
 
     #loader {
       display: none;
       width: 100%;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid var(--home);
-      color: var(--home);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.25), rgba(2, 132, 199, 0.15));
+      border: 1px solid #7dd3fc;
+      color: #e0f2fe;
       padding: 10px 16px;
-      border-radius: 8px;
-      font-weight: 600;
+      border-radius: 14px;
+      font-weight: 700;
       text-align: center;
+      box-shadow: inset 0 2px 4px rgba(255,255,255,0.2);
     }
 
     /* Zone exportable en PNG */
     #exportZone {
-      background: var(--bg);
-      padding: 10px;
-      border-radius: 18px;
+      background: #10182b;
+      padding: 12px;
+      border-radius: 24px;
     }
 
-    header {
-      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px;
+    header.pixar-card {
+      background: linear-gradient(160deg, #273859 0%, #131c31 100%);
       text-align: center;
       margin-bottom: 20px;
+      padding: 24px;
     }
     .competition {
-      font-size: 0.85rem;
+      display: inline-block;
+      background: rgba(15, 23, 42, 0.65);
+      padding: 5px 16px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 1.4px;
-      color: var(--muted);
-      margin-bottom: 8px;
+      letter-spacing: 1.3px;
+      color: #cbd5e1;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.45), 0 1px 0 rgba(255,255,255,0.12);
+      margin-bottom: 12px;
     }
     .scoreboard {
       display: flex;
       justify-content: center;
       align-items: center;
       gap: 24px;
-      margin: 12px 0;
-      font-size: 1.7rem;
-      font-weight: 800;
+      margin: 10px 0;
+      font-size: 1.75rem;
+      font-weight: 900;
     }
-    .team-home { color: var(--home); }
-    .team-away { color: var(--away); }
+    .team-home { color: #7dd3fc; text-shadow: 0 3px 8px rgba(56, 189, 248, 0.45); }
+    .team-away { color: #fdba74; text-shadow: 0 3px 8px rgba(251, 146, 60, 0.45); }
     .score-box {
-      background: var(--bg);
-      padding: 8px 24px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      font-size: 2.2rem;
+      background: linear-gradient(180deg, #1e293b 0%, #090e1a 100%);
+      padding: 10px 28px;
+      border-radius: 20px;
+      border: 2px solid rgba(255,255,255,0.2);
+      font-size: 2.3rem;
       letter-spacing: 2px;
+      box-shadow:
+        0 8px 16px rgba(0,0,0,0.5),
+        inset 0 2px 4px rgba(255,255,255,0.25);
     }
-    .halftime { font-size: 0.92rem; color: var(--muted); }
+    .halftime { font-size: 0.92rem; color: #94a3b8; font-weight: 600; }
 
-    .grid {
+    .grid-main {
       display: grid;
       grid-template-columns: 1.05fr 0.95fr;
       gap: 20px;
       margin-bottom: 20px;
     }
-    @media (max-width: 900px) {
-      .grid { grid-template-columns: 1fr; }
+    .grid-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 920px) {
+      .grid-main, .grid-bottom { grid-template-columns: 1fr; }
       .scoreboard { font-size: 1.25rem; gap: 12px; }
       .score-box { font-size: 1.6rem; padding: 6px 14px; }
     }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-    }
     .card h2 {
-      font-size: 1.12rem;
+      font-size: 1.1rem;
+      font-weight: 800;
       margin-bottom: 16px;
       padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid rgba(255,255,255,0.12);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.4);
     }
 
     /* Compte rendu éditorial */
     .article-prose p {
-      margin-bottom: 14px;
+      margin-bottom: 13px;
       text-align: justify;
       color: #e2e8f0;
-      font-size: 0.97rem;
+      font-size: 0.96rem;
     }
 
-    /* Barres comparatives */
-    .stat-row { margin-bottom: 12px; }
-    .stat-labels { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 4px; font-weight: 600; }
-    .stat-bar-bg { display: flex; height: 9px; background: var(--bg); border-radius: 6px; overflow: hidden; }
-    .bar-h { background: var(--home); transition: width 0.5s ease; }
-    .bar-a { background: var(--away); transition: width 0.5s ease; }
+    /* Barres comparatives cylindriques 3D */
+    .stat-row { margin-bottom: 13px; }
+    .stat-labels { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 5px; font-weight: 700; }
+    .stat-bar-bg {
+      display: flex;
+      height: 14px;
+      background: #0b1120;
+      border-radius: 10px;
+      padding: 2px;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.7), 0 1px 0 rgba(255,255,255,0.1);
+    }
+    .bar-h {
+      background: linear-gradient(180deg, #7dd3fc 0%, #0284c7 100%);
+      border-radius: 8px 0 0 8px;
+      box-shadow: inset 0 2px 2px rgba(255,255,255,0.6);
+      transition: width 0.5s ease;
+    }
+    .bar-a {
+      background: linear-gradient(180deg, #fdba74 0%, #ea580c 100%);
+      border-radius: 0 8px 8px 0;
+      box-shadow: inset 0 2px 2px rgba(255,255,255,0.6);
+      transition: width 0.5s ease;
+    }
 
-    /* Frise horizontale des infériorités numériques */
-    .sinbin-section { margin-bottom: 20px; }
-    .sinbin-track-wrap { margin-top: 12px; }
-    .sinbin-label { font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; display: flex; justify-content: space-between; }
+    /* Frise horizontale des infériorités numériques en relief */
+    .sinbin-track-wrap { margin-top: 8px; }
+    .sinbin-label { font-size: 0.85rem; font-weight: 700; margin-bottom: 5px; display: flex; justify-content: space-between; }
     .sinbin-track {
       position: relative;
-      height: 26px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      height: 30px;
+      background: #0b1120;
+      border-radius: 12px;
+      box-shadow: inset 0 3px 6px rgba(0,0,0,0.75), 0 1px 0 rgba(255,255,255,0.12);
       overflow: hidden;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .sinbin-halfline {
       position: absolute;
       left: 50%;
       top: 0; bottom: 0;
       width: 2px;
-      background: rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.22);
       z-index: 1;
     }
     .sinbin-block {
       position: absolute;
-      top: 3px; bottom: 3px;
-      border-radius: 5px;
+      top: 4px; bottom: 4px;
+      border-radius: 8px;
       font-size: 0.72rem;
       font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #0b1120;
       z-index: 2;
-      white-space: nowrap;
-      padding: 0 4px;
+      padding: 0 5px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.5), inset 0 2px 2px rgba(255,255,255,0.75);
     }
-    .sb-blanc { background: #f8fafc; }
-    .sb-jaune { background: #facc15; }
-    .sb-rouge { background: #ef4444; color: #fff; }
+    .sb-blanc { background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%); color: #0f172a; }
+    .sb-jaune { background: linear-gradient(180deg, #fef08a 0%, #eab308 100%); color: #271a00; }
+    .sb-rouge { background: linear-gradient(180deg, #fca5a5 0%, #dc2626 100%); color: #ffffff; }
     .sinbin-scale {
       display: flex;
       justify-content: space-between;
-      font-size: 0.75rem;
-      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #94a3b8;
     }
 
-    /* Chronologie verticale */
-    .timeline { position: relative; padding: 10px 0; }
-    .timeline::before {
-      content: '';
-      position: absolute;
-      left: 50%;
-      top: 0; bottom: 0;
-      width: 3px;
-      background: var(--border);
-      transform: translateX(-50%);
+    /* Tableau compact des actions en relief */
+    .compact-table-wrap {
+      max-height: 290px;
+      overflow-y: auto;
+      border-radius: 14px;
+      background: rgba(11, 17, 32, 0.65);
+      box-shadow: inset 0 3px 8px rgba(0,0,0,0.6);
+      padding: 4px;
     }
-    .tl-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      position: relative;
-    }
-    .tl-side { width: 44%; font-size: 0.9rem; }
-    .tl-left { text-align: right; padding-right: 12px; }
-    .tl-right { text-align: left; padding-left: 12px; }
-    .tl-minute {
-      width: 36px; height: 36px;
-      background: var(--bg);
-      border: 2px solid var(--border);
-      border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 700; font-size: 0.78rem;
-      z-index: 2;
-    }
-    .tl-divider {
-      text-align: center;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      padding: 5px 16px;
-      border-radius: 20px;
-      margin: 16px auto;
-      width: fit-content;
-      position: relative;
-      z-index: 2;
-      font-weight: 700;
+    table.actions-table {
+      width: 100%;
+      border-collapse: collapse;
       font-size: 0.84rem;
-      color: var(--home);
     }
+    table.actions-table th {
+      position: sticky;
+      top: 0;
+      background: #18233c;
+      color: #cbd5e1;
+      padding: 8px 10px;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      z-index: 3;
+    }
+    table.actions-table td {
+      padding: 6px 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      vertical-align: middle;
+    }
+    table.actions-table tr:hover td { background: rgba(255,255,255,0.04); }
+    .td-home { text-align: right; width: 43%; }
+    .td-away { text-align: left; width: 43%; }
+    .td-min { text-align: center; width: 14%; }
+    .min-pill {
+      display: inline-block;
+      background: linear-gradient(180deg, #334155 0%, #0f172a 100%);
+      border: 1px solid rgba(255,255,255,0.2);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.3);
+      border-radius: 10px;
+      padding: 2px 7px;
+      font-weight: 800;
+      font-size: 0.75rem;
+      color: #f8fafc;
+    }
+    .row-halftime td {
+      background: linear-gradient(90deg, rgba(56,189,248,0.12), rgba(251,146,60,0.12));
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.78rem;
+      color: #7dd3fc;
+      padding: 6px;
+    }
+
+    /* Badges 3D Pixar */
     .badge {
       display: inline-block;
       padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 0.76rem;
-      font-weight: 700;
+      border-radius: 9px;
+      font-size: 0.73rem;
+      font-weight: 800;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.35), inset 0 1px 1px rgba(255,255,255,0.65);
+      margin: 1px 0;
     }
-    .b-essai, .b-but { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
-    .b-transfo, .b-penalite { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
-    .b-blanc { background: #f8fafc; color: #0f172a; }
-    .b-jaune { background: #facc15; color: #0f172a; }
-    .b-rouge { background: #ef4444; color: #ffffff; }
+    .b-essai, .b-but { background: linear-gradient(180deg, #86efac, #16a34a); color: #04210f; }
+    .b-transfo, .b-penalite { background: linear-gradient(180deg, #bae6fd, #0284c7); color: #041e30; }
+    .b-blanc { background: linear-gradient(180deg, #ffffff, #cbd5e1); color: #0f172a; }
+    .b-jaune { background: linear-gradient(180deg, #fef08a, #eab308); color: #261900; }
+    .b-rouge { background: linear-gradient(180deg, #fca5a5, #dc2626); color: #ffffff; }
   </style>
 </head>
 <body>
 
 <div class="container">
   <!-- Barre de contrôle IA et Multi-Sports -->
-  <div class="toolbar">
+  <div class="toolbar pixar-card">
     <div class="tool-group">
       <select id="sportSelect" onchange="changerSport()">
         <option value="rugby">🏉 Rugby (80')</option>
@@ -287,14 +365,14 @@
       <button class="btn btn-primary" onclick="analyserImageAvecGemini()">✨ Extraire de l'image</button>
     </div>
     <div class="tool-group">
-      <button class="btn btn-warning" onclick="exporterPNG()">📸 Exporter Infographie PNG</button>
+      <button class="btn btn-warning" onclick="exporterPNG()">📸 Exporter PNG 3D</button>
     </div>
     <div id="loader">⏳ Analyse de la feuille de match par Gemini en cours...</div>
   </div>
 
   <!-- Zone capturée pour l'export PNG -->
   <div id="exportZone">
-    <header>
+    <header class="pixar-card">
       <div class="competition" id="compLabel">Fédérale 3 • Poule 15 • Journée 9 • Dimanche 29 novembre</div>
       <div class="scoreboard">
         <span class="team-home" id="homeName">RC Trignac</span>
@@ -304,52 +382,65 @@
       <div class="halftime" id="halftimeLabel">Score à la pause : 21 - 14</div>
     </header>
 
-    <div class="grid">
-      <!-- Compte rendu rédigé avec sélecteur de ton -->
-      <div class="card">
+    <div class="grid-main">
+      <!-- Compte rendu rédigé -->
+      <div class="card pixar-card">
         <h2>
-          <span>Compte rendu</span>
+          <span>📝 Compte rendu</span>
           <div style="display:flex; gap:8px; align-items:center;">
             <select id="toneSelect" onchange="genererArticle()">
-              <option value="newsouest">Style NewsOuest (Complet)</option>
-              <option value="breve">Brève Réseaux Sociaux</option>
-              <option value="tactique">Focus Discipline & Temps forts</option>
+              <option value="newsouest">Style NewsOuest</option>
+              <option value="breve">Brève Réseaux</option>
+              <option value="tactique">Focus Discipline</option>
             </select>
-            <button class="btn btn-success" onclick="copierArticle()">Copier</button>
+            <button class="btn btn-success" onclick="copierArticle()">📋 Copier</button>
           </div>
         </h2>
         <div class="article-prose" id="articleOutput"></div>
       </div>
 
       <!-- Évolution du score et statistiques comparatives -->
-      <div class="card">
-        <h2>Évolution du score & Statistiques</h2>
+      <div class="card pixar-card">
+        <h2>📈 Courbe du score & Bilan chiffré</h2>
         <canvas id="scoreChart" height="165"></canvas>
         <div id="statsBars" style="margin-top: 18px;"></div>
       </div>
     </div>
 
-    <!-- Frise horizontale des infériorités numériques -->
-    <div class="card sinbin-section">
-      <h2>Chronologie des infériorités numériques & exclusions</h2>
-      <div class="sinbin-track-wrap">
-        <div class="sinbin-label"><span class="team-home" id="sbHomeLabel">RC Trignac</span><span id="sbHomeSummary"></span></div>
-        <div class="sinbin-track" id="sbHomeTrack"><div class="sinbin-halfline"></div></div>
+    <div class="grid-bottom">
+      <!-- Frise horizontale des infériorités numériques -->
+      <div class="card pixar-card">
+        <h2>⏱️ Infériorités numériques & Cartons</h2>
+        <div class="sinbin-track-wrap">
+          <div class="sinbin-label"><span class="team-home" id="sbHomeLabel">RC Trignac</span><span id="sbHomeSummary"></span></div>
+          <div class="sinbin-track" id="sbHomeTrack"><div class="sinbin-halfline"></div></div>
 
-        <div class="sinbin-label"><span class="team-away" id="sbAwayLabel">RC Concarneau</span><span id="sbAwaySummary"></span></div>
-        <div class="sinbin-track" id="sbAwayTrack"><div class="sinbin-halfline"></div></div>
+          <div class="sinbin-label"><span class="team-away" id="sbAwayLabel">RC Concarneau</span><span id="sbAwaySummary"></span></div>
+          <div class="sinbin-track" id="sbAwayTrack"><div class="sinbin-halfline"></div></div>
 
-        <div class="sinbin-scale" id="sbScale">
-          <span>0'</span><span>20'</span><span>40' (Mi-temps)</span><span>60'</span><span>80'</span>
+          <div class="sinbin-scale" id="sbScale">
+            <span>0'</span><span>20'</span><span>40' (Pause)</span><span>60'</span><span>80'</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tableau restreint et condensé des faits de match -->
+      <div class="card pixar-card">
+        <h2>⚡ Synthèse chronologique des actions</h2>
+        <div class="compact-table-wrap">
+          <table class="actions-table">
+            <thead>
+              <tr>
+                <th style="text-align:right;" id="thHome">Domicile</th>
+                <th style="text-align:center;">Min</th>
+                <th style="text-align:left;" id="thAway">Visiteur</th>
+              </tr>
+            </thead>
+            <tbody id="compactTableBody"></tbody>
+          </table>
         </div>
       </div>
     </div>
-  </div>
-
-  <!-- Chronologie verticale détaillée -->
-  <div class="card">
-    <h2>Fil chronologique complet de la rencontre</h2>
-    <div class="timeline" id="timelineContainer"></div>
   </div>
 </div>
 
@@ -364,29 +455,29 @@
     halftimeScore: "21 - 14",
     events: [
       { min: 4, team: "home", type: "Essai", player: "A. Christmann", pts: 5 },
-      { min: 4, team: "home", type: "Transformation", player: "N. Catreveaux", pts: 2 },
+      { min: 4, team: "home", type: "Transfo", player: "N. Catreveaux", pts: 2 },
       { min: 20, team: "home", type: "Essai", player: "K. Meriaud", pts: 5 },
-      { min: 20, team: "home", type: "Transformation", player: "N. Catreveaux", pts: 2 },
+      { min: 20, team: "home", type: "Transfo", player: "N. Catreveaux", pts: 2 },
       { min: 30, team: "away", type: "Essai", player: "T. Racine", pts: 5 },
-      { min: 30, team: "away", type: "Transformation", player: "G. Gillot", pts: 2 },
+      { min: 30, team: "away", type: "Transfo", player: "G. Gillot", pts: 2 },
       { min: 32, team: "away", type: "Carton blanc", player: "", pts: 0 },
       { min: 33, team: "home", type: "Essai", player: "N. Catreveaux", pts: 5 },
-      { min: 33, team: "home", type: "Transformation", player: "N. Catreveaux", pts: 2 },
+      { min: 33, team: "home", type: "Transfo", player: "N. Catreveaux", pts: 2 },
       { min: 39, team: "away", type: "Essai", player: "L. Vaillant", pts: 5 },
-      { min: 39, team: "away", type: "Transformation", player: "G. Gillot", pts: 2 },
+      { min: 39, team: "away", type: "Transfo", player: "G. Gillot", pts: 2 },
       { min: 40, team: "divider", label: "MI-TEMPS : 21 - 14" },
       { min: 48, team: "home", type: "Essai", player: "L. Guerin", pts: 5 },
-      { min: 48, team: "home", type: "Transformation", player: "N. Catreveaux", pts: 2 },
+      { min: 48, team: "home", type: "Transfo", player: "N. Catreveaux", pts: 2 },
       { min: 50, team: "home", type: "Carton blanc", player: "", pts: 0 },
       { min: 53, team: "away", type: "Essai", player: "E. Schmidt", pts: 5 },
       { min: 54, team: "home", type: "Carton jaune", player: "", pts: 0 },
       { min: 62, team: "home", type: "Carton jaune", player: "", pts: 0 },
       { min: 64, team: "away", type: "Carton jaune", player: "", pts: 0 },
       { min: 65, team: "away", type: "Essai", player: "T. Racine", pts: 5 },
-      { min: 65, team: "away", type: "Transformation", player: "G. Gillot", pts: 2 },
+      { min: 65, team: "away", type: "Transfo", player: "G. Gillot", pts: 2 },
       { min: 69, team: "away", type: "Carton blanc", player: "", pts: 0 },
       { min: 70, team: "home", type: "Essai", player: "L. Guerin", pts: 5 },
-      { min: 70, team: "home", type: "Transformation", player: "N. Catreveaux", pts: 2 },
+      { min: 70, team: "home", type: "Transfo", player: "N. Catreveaux", pts: 2 },
       { min: 76, team: "home", type: "Carton rouge", player: "", pts: 0 },
       { min: 76, team: "away", type: "Carton rouge", player: "", pts: 0 }
     ]
@@ -394,7 +485,6 @@
 
   let chartInstance = null;
 
-  // Restauration de la clé API sauvegardée
   window.onload = () => {
     const savedKey = localStorage.getItem("gemini_api_key_filia");
     if (savedKey) document.getElementById("apiKeyInput").value = savedKey;
@@ -409,47 +499,73 @@
   }
 
   function toutActualiser() {
-    // Calcul des totaux
     const hTotal = matchData.events.filter(e => e.team === "home").reduce((s, e) => s + (e.pts || 0), 0);
     const aTotal = matchData.events.filter(e => e.team === "away").reduce((s, e) => s + (e.pts || 0), 0);
 
     document.getElementById("compLabel").textContent = matchData.competition;
     document.getElementById("homeName").textContent = matchData.home;
     document.getElementById("awayName").textContent = matchData.away;
+    document.getElementById("thHome").textContent = matchData.home;
+    document.getElementById("thAway").textContent = matchData.away;
     document.getElementById("homeScore").textContent = hTotal;
     document.getElementById("awayScore").textContent = aTotal;
     document.getElementById("halftimeLabel").textContent = "Score à la pause : " + matchData.halftimeScore;
 
-    dessinerChronologie();
+    dessinerTableauCompact();
     dessinerStats();
     dessinerGraphique();
     dessinerCartons();
     genererArticle();
   }
 
-  function dessinerChronologie() {
-    const tl = document.getElementById("timelineContainer");
-    tl.innerHTML = "";
-    matchData.events.forEach(ev => {
-      if (ev.team === "divider") {
-        tl.innerHTML += `<div class="tl-divider">${ev.label}</div>`;
-        return;
-      }
-      let badge = "b-essai";
+  // Tableau restreint regroupant les actions par minute
+  function dessinerTableauCompact() {
+    const tbody = document.getElementById("compactTableBody");
+    tbody.innerHTML = "";
+
+    const formatEvent = (ev) => {
       const t = ev.type.toLowerCase();
+      let badge = "b-essai";
       if (t.includes("transfo") || t.includes("pénalité") || t.includes("drop")) badge = "b-transfo";
       else if (t.includes("blanc")) badge = "b-blanc";
       else if (t.includes("jaune") || t.includes("2 min")) badge = "b-jaune";
       else if (t.includes("rouge")) badge = "b-rouge";
+      return `${ev.player ? `<strong>${ev.player}</strong> ` : ""}<span class="badge ${badge}">${ev.type}</span>`;
+    };
 
-      const txt = `${ev.player ? `<strong>${ev.player}</strong> ` : ""}<span class="badge ${badge}">${ev.type}</span>`;
-      tl.innerHTML += `
-        <div class="tl-item">
-          <div class="tl-side tl-left">${ev.team === "home" ? txt : ""}</div>
-          <div class="tl-minute">${ev.min}'</div>
-          <div class="tl-side tl-right">${ev.team === "away" ? txt : ""}</div>
-        </div>
-      `;
+    // Regroupement par minute pour compacter l'affichage
+    const grouped = [];
+    matchData.events.forEach(ev => {
+      if (ev.team === "divider") {
+        grouped.push({ isDivider: true, label: ev.label });
+        return;
+      }
+      const last = grouped[grouped.length - 1];
+      if (last && !last.isDivider && last.min === ev.min) {
+        if (ev.team === "home") last.home.push(formatEvent(ev));
+        else last.away.push(formatEvent(ev));
+      } else {
+        grouped.push({
+          isDivider: false,
+          min: ev.min,
+          home: ev.team === "home" ? [formatEvent(ev)] : [],
+          away: ev.team === "away" ? [formatEvent(ev)] : []
+        });
+      }
+    });
+
+    grouped.forEach(row => {
+      if (row.isDivider) {
+        tbody.innerHTML += `<tr class="row-halftime"><td colspan="3">${row.label}</td></tr>`;
+      } else {
+        tbody.innerHTML += `
+          <tr>
+            <td class="td-home">${row.home.join("<br>")}</td>
+            <td class="td-min"><span class="min-pill">${row.min}'</span></td>
+            <td class="td-away">${row.away.join("<br>")}</td>
+          </tr>
+        `;
+      }
     });
   }
 
@@ -492,21 +608,56 @@
     aSeries.push(aPts);
 
     if (chartInstance) chartInstance.destroy();
-    chartInstance = new Chart(document.getElementById("scoreChart"), {
+    const ctx = document.getElementById("scoreChart").getContext("2d");
+
+    // Dégradés 3D lumineux sous les courbes
+    const gradHome = ctx.createLinearGradient(0, 0, 0, 220);
+    gradHome.addColorStop(0, "rgba(56, 189, 248, 0.45)");
+    gradHome.addColorStop(1, "rgba(56, 189, 248, 0.0)");
+
+    const gradAway = ctx.createLinearGradient(0, 0, 0, 220);
+    gradAway.addColorStop(0, "rgba(251, 146, 60, 0.45)");
+    gradAway.addColorStop(1, "rgba(251, 146, 60, 0.0)");
+
+    chartInstance = new Chart(ctx, {
       type: "line",
       data: {
         labels: labels,
         datasets: [
-          { label: matchData.home, data: hSeries, borderColor: "#38bdf8", backgroundColor: "rgba(56,189,248,0.15)", fill: true, stepped: true, tension: 0 },
-          { label: matchData.away, data: aSeries, borderColor: "#fb923c", backgroundColor: "rgba(251,146,60,0.15)", fill: true, stepped: true, tension: 0 }
+          {
+            label: matchData.home,
+            data: hSeries,
+            borderColor: "#7dd3fc",
+            borderWidth: 3.5,
+            pointBackgroundColor: "#38bdf8",
+            pointBorderColor: "#ffffff",
+            pointBorderWidth: 2,
+            pointRadius: 4.5,
+            backgroundColor: gradHome,
+            fill: true,
+            stepped: true
+          },
+          {
+            label: matchData.away,
+            data: aSeries,
+            borderColor: "#fdba74",
+            borderWidth: 3.5,
+            pointBackgroundColor: "#fb923c",
+            pointBorderColor: "#ffffff",
+            pointBorderWidth: 2,
+            pointRadius: 4.5,
+            backgroundColor: gradAway,
+            fill: true,
+            stepped: true
+          }
         ]
       },
       options: {
         responsive: true,
-        plugins: { legend: { labels: { color: "#f8fafc" } } },
+        plugins: { legend: { labels: { color: "#f8fafc", font: { weight: "bold" } } } },
         scales: {
-          x: { ticks: { color: "#94a3b8" }, grid: { color: "#2d3b55" } },
-          y: { ticks: { color: "#94a3b8" }, grid: { color: "#2d3b55" }, beginAtZero: true }
+          x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(255,255,255,0.07)" } },
+          y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(255,255,255,0.07)" }, beginAtZero: true }
         }
       }
     });
@@ -534,7 +685,7 @@
         if (!isRed) tempMin += span;
 
         const leftPct = (c.min / dur) * 100;
-        const widthPct = Math.max((span / dur) * 100, 3);
+        const widthPct = Math.max((span / dur) * 100, 4);
         let cls = "sb-jaune";
         if (t.includes("blanc")) cls = "sb-blanc";
         if (isRed) cls = "sb-rouge";
@@ -542,7 +693,7 @@
         track.innerHTML += `<div class="sinbin-block ${cls}" style="left:${leftPct}%; width:${widthPct}%" title="${c.type} à la ${c.min}'">${c.min}'</div>`;
       });
 
-      summary.textContent = cards.length ? `${cards.length} sanction(s) • ${tempMin} min d'infériorité temporaire` : "Aucune sanction";
+      summary.textContent = cards.length ? `${cards.length} carton(s) • ${tempMin} min en infériorité` : "Aucune sanction";
     });
   }
 
@@ -574,18 +725,16 @@
     alert("Compte rendu copié dans le presse-papiers !");
   }
 
-  // Export PNG haute définition de l'infographie
   function exporterPNG() {
     const zone = document.getElementById("exportZone");
-    html2canvas(zone, { backgroundColor: "#0b1120", scale: 2 }).then(canvas => {
+    html2canvas(zone, { backgroundColor: "#10182b", scale: 2 }).then(canvas => {
       const link = document.createElement("a");
-      link.download = `infographie-${matchData.home.replace(/\s+/g, '-')}-vs-${matchData.away.replace(/\s+/g, '-')}.png`;
+      link.download = `infographie-3d-${matchData.home.replace(/\s+/g, '-')}-vs-${matchData.away.replace(/\s+/g, '-')}.png`;
       link.href = canvas.toDataURL("image/png");
       link.click();
     });
   }
 
-  // Extraction automatique depuis une image via Gemini API
   async function analyserImageAvecGemini() {
     const apiKey = document.getElementById("apiKeyInput").value.trim();
     const fileInput = document.getElementById("imageInput");
@@ -611,15 +760,16 @@
         "sport": "rugby",
         "duration": 80,
         "competition": "Compétition et date si visibles, sinon Match officiel",
-        "home": "Nom équipe domicile (ou Équipe Domicile)",
-        "away": "Nom équipe extérieure (ou Équipe Extérieure)",
+        "home": "Nom équipe domicile",
+        "away": "Nom équipe extérieure",
         "halftimeScore": "Score mi-temps ex: 21 - 14",
         "events": [
           {"min": 4, "team": "home", "type": "Essai", "player": "Nom Joueur", "pts": 5},
           {"min": 40, "team": "divider", "label": "MI-TEMPS : 21 - 14"}
         ]
       }
-      Barème pts : Rugby (Essai=5, Transformation=2, Pénalité=3, Drop=3, Cartons=0) ; Football/Handball (But=1, Cartons=0).`;
+      Utilise des libellés courts pour "type" (Essai, Transfo, Pénalité, Drop, But, Carton blanc, Carton jaune, Carton rouge).
+      Barème pts : Rugby (Essai=5, Transfo=2, Pénalité=3, Drop=3, Cartons=0) ; Football/Handball (But=1, Cartons=0).`;
 
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
         method: "POST",
@@ -639,9 +789,7 @@
 
       let rawText = data.candidates[0].content.parts[0].text.trim();
       rawText = rawText.replace(/^```json/i, "").replace(/```$/i, "").trim();
-      const parsed = JSON.parse(rawText);
-
-      matchData = parsed;
+      matchData = JSON.parse(rawText);
       document.getElementById("sportSelect").value = matchData.sport || "rugby";
       toutActualiser();
     } catch (err) {
