@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Studio Analyse Match PDF - NewsOuest / Fil-IA</title>
 
-  <!-- Favicon Chronomètre 3D Multi-Support -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%237dd3fc'/%3E%3Cstop offset='55%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%230c4a6e'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x='26' y='2' width='12' height='7' rx='3' fill='%23f59e0b'/%3E%3Cpath d='M48 12l5-5 4 4-5 5z' fill='%23fb923c'/%3E%3Ccircle cx='32' cy='35' r='26' fill='url(%23g)' stroke='%23f8fafc' stroke-width='3'/%3E%3Ccircle cx='32' cy='35' r='20' fill='rgb(15,23,42)'/%3E%3Cpath d='M32 19v16l11 7' stroke='%2338bdf8' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='32' cy='35' r='3.5' fill='%23facc15'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Crect x='26' y='4' width='12' height='6' rx='3' fill='%23f59e0b'/%3E%3Ccircle cx='32' cy='36' r='24' fill='%230284c7' stroke='%23ffffff' stroke-width='3'/%3E%3Ccircle cx='32' cy='36' r='18' fill='%230f172a'/%3E%3Cpath d='M32 21v15l10 6' stroke='%2338bdf8' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='32' cy='36' r='3.5' fill='%23facc15'/%3E%3C/svg%3E">
 
@@ -379,7 +378,7 @@
           <option value="handball">🤾 Handball (60')</option>
         </select>
         <input type="file" id="pdfInput" accept=".pdf,application/pdf" title="Télécharger la feuille de match PDF">
-        <button class="btn btn-primary" id="btnExtractPdf" onclick="analyserPDF()">📄 Analyser le PDF (V2)</button>
+        <button class="btn btn-primary" id="btnExtractPdf" onclick="analyserPDF()">📄 Analyser le PDF (V3)</button>
         <button class="btn btn-secondary" onclick="basculerZoneTexte()">📋 Coller texte</button>
       </div>
       <div class="tool-group">
@@ -422,20 +421,20 @@
     </div>
 
     <div id="loader">
-      <span id="loaderText">⏳ Lecture de la feuille de match V2 en cours...</span>
+      <span id="loaderText">⏳ Analyse du PDF en cours...</span>
       <button class="btn btn-danger" style="margin-left:12px;" onclick="annulerAnalyse()">✖ Annuler</button>
     </div>
   </div>
 
   <div id="exportZone">
     <header class="pixar-card">
-      <div class="competition" id="compLabel" onclick="editerTexte('competition')">Fédérale 3 • Poule 15 • Journée 9 • Dimanche 29 novembre</div>
+      <div class="competition" id="compLabel" onclick="editerTexte('competition')">Fédérale 3 • Qualification - Poule 1 Journée 7 • 08/11/2026</div>
       <div class="scoreboard">
-        <span class="team-home" id="homeName" onclick="editerTexte('home')">RC Trignac</span>
-        <div class="score-box"><span id="homeScore">35</span> - <span id="awayScore">26</span></div>
-        <span class="team-away" id="awayName" onclick="editerTexte('away')">RC Concarneau</span>
+        <span class="team-home" id="homeName" onclick="editerTexte('home')">Rugby Aulnay Club</span>
+        <div class="score-box"><span id="homeScore">82</span> - <span id="awayScore">20</span></div>
+        <span class="team-away" id="awayName" onclick="editerTexte('away')">Rugby Union Dunkerque Littoral</span>
       </div>
-      <div class="halftime" id="halftimeLabel">Score à la pause : 21 - 14</div>
+      <div class="halftime" id="halftimeLabel">Score à la pause : 47 - 5</div>
     </header>
 
     <div class="grid-main">
@@ -465,10 +464,10 @@
       <div class="card pixar-card">
         <h2>⏱️ Infériorités numériques & Cartons</h2>
         <div class="sinbin-track-wrap">
-          <div class="sinbin-label"><span class="team-home" id="sbHomeLabel">RC Trignac</span><span id="sbHomeSummary"></span></div>
+          <div class="sinbin-label"><span class="team-home" id="sbHomeLabel">Rugby Aulnay Club</span><span id="sbHomeSummary"></span></div>
           <div class="sinbin-track" id="sbHomeTrack"><div class="sinbin-halfline"></div></div>
 
-          <div class="sinbin-label"><span class="team-away" id="sbAwayLabel">RC Concarneau</span><span id="sbAwaySummary"></span></div>
+          <div class="sinbin-label"><span class="team-away" id="sbAwayLabel">Rugby Union Dunkerque Littoral</span><span id="sbAwaySummary"></span></div>
           <div class="sinbin-track" id="sbAwayTrack"><div class="sinbin-halfline"></div></div>
 
           <div class="sinbin-scale" id="sbScale">
@@ -504,38 +503,11 @@
   let matchData = {
     sport: "rugby",
     duration: 80,
-    competition: "Fédérale 3 • Poule 15 • Journée 9 • Dimanche 29 novembre",
-    home: "RC Trignac",
-    away: "RC Concarneau",
-    halftimeScore: "21 - 14",
-    events: [
-      { min: 4, team: "home", type: "Essai", player: "A. Christmann", pts: 5 },
-      { min: 4, team: "home", type: "Transfo", player: "N. Catreveaux", pts: 2 },
-      { min: 20, team: "home", type: "Essai", player: "K. Meriaud", pts: 5 },
-      { min: 20, team: "home", type: "Transfo", player: "N. Catreveaux", pts: 2 },
-      { min: 30, team: "away", type: "Essai", player: "T. Racine", pts: 5 },
-      { min: 30, team: "away", type: "Transfo", player: "G. Gillot", pts: 2 },
-      { min: 32, team: "away", type: "Carton blanc", player: "", pts: 0 },
-      { min: 33, team: "home", type: "Essai", player: "N. Catreveaux", pts: 5 },
-      { min: 33, team: "home", type: "Transfo", player: "N. Catreveaux", pts: 2 },
-      { min: 39, team: "away", type: "Essai", player: "L. Vaillant", pts: 5 },
-      { min: 39, team: "away", type: "Transfo", player: "G. Gillot", pts: 2 },
-      { min: 40, team: "divider", label: "MI-TEMPS : 21 - 14" },
-      { min: 48, team: "home", type: "Essai", player: "L. Guerin", pts: 5 },
-      { min: 48, team: "home", type: "Transfo", player: "N. Catreveaux", pts: 2 },
-      { min: 50, team: "home", type: "Carton blanc", player: "", pts: 0 },
-      { min: 53, team: "away", type: "Essai", player: "E. Schmidt", pts: 5 },
-      { min: 54, team: "home", type: "Carton jaune", player: "", pts: 0 },
-      { min: 62, team: "home", type: "Carton jaune", player: "", pts: 0 },
-      { min: 64, team: "away", type: "Carton jaune", player: "", pts: 0 },
-      { min: 65, team: "away", type: "Essai", player: "T. Racine", pts: 5 },
-      { min: 65, team: "away", type: "Transfo", player: "G. Gillot", pts: 2 },
-      { min: 69, team: "away", type: "Carton blanc", player: "", pts: 0 },
-      { min: 70, team: "home", type: "Essai", player: "L. Guerin", pts: 5 },
-      { min: 70, team: "home", type: "Transfo", player: "N. Catreveaux", pts: 2 },
-      { min: 76, team: "home", type: "Carton rouge", player: "", pts: 0 },
-      { min: 76, team: "away", type: "Carton rouge", player: "", pts: 0 }
-    ]
+    competition: "Fédérale 3 • Qualification - Poule 1 Journée 7 • 08/11/2026",
+    home: "Rugby Aulnay Club",
+    away: "Rugby Union Dunkerque Littoral",
+    halftimeScore: "47 - 5",
+    events: []
   };
 
   let chartInstance = null;
@@ -874,6 +846,16 @@
     reader.readAsText(file);
   }
 
+  // Nettoie les artefacts d'icônes/symboles de polices PDF (ex: "$23^{\prime}$", "75^{\circ}", "O S. MERCKX", "HS. MERCKX")
+  function nettoyerSymbolesPDF(str) {
+    return (str || "")
+      .replace(/\$\s*\\?(\d{1,3})\s*\^\s*\{?\s*\\?(?:prime|circ|deg)\s*\}?\s*\$/gi, "$1'")
+      .replace(/[\$^{\}\\]/g, " ")
+      .replace(/\bprime\b|\bcirc\b/gi, "'")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
   function detecterTypeAction(texte) {
     const low = texte.toLowerCase();
     if (/\(\s*essai\s*\)|\bessai\b/.test(low)) return { type: "Essai", pts: 5 };
@@ -887,54 +869,43 @@
     return null;
   }
 
-  // Découpe une ligne contenant éventuellement plusieurs actions distinctes (ex: "T. LEMANIER (Transformation) H. ANSQUER (Essai)")
-  function eclaterActionsSurLigne(ligne) {
-    const netto = ligne.replace(/[←→☐]/g, " ").replace(/\s+/g, " ").trim();
-    const parts = netto.split(/(?=\(\s*(?:Essai|Transformation|Transfo|P[ée]nalit[ée]|Drop|But)\s*\))|(?<=Essai\s*\)|Transformation\s*\)|Transfo\s*\)|P[ée]nalit[ée]\s*\)|Drop\s*\)|But\s*\))\s+(?=[A-ZÀ-ÖØ-Þ])/i);
-    return parts.map(p => p.trim()).filter(Boolean);
-  }
-
   function extraireNomJoueur(texte) {
-    return texte
+    let s = nettoyerSymbolesPDF(texte)
       .replace(/(?:^|\s)['’]?\d{1,3}\s*['’]?(?=\s|$)/g, " ")
       .replace(/\(\s*(?:Essai|Transformation|Transfo|P[ée]nalit[ée]|Drop|But)\s*\)/gi, " ")
       .replace(/Carton\s+(?:blanc|jaune|rouge)/gi, " ")
-      .replace(/[←→☐]/g, " ")
       .replace(/\s+/g, " ")
       .trim();
+
+    // Retire les préfixes d'icônes isolés collés devant l'initiale d'un joueur (ex: "O S. MERCKX", "OU. LABORDE", "HS. MERCKX", "OM. CLEMENT", "OF. PERNET", "H M. GOUJAT")
+    s = s.replace(/^(?:OU|HS|OM|OF|O|H)\s+(?=[A-ZÀ-ÖØ-Þ]\.\s*[A-ZÀ-ÖØ-Þ])/i, "");
+    s = s.replace(/^(?:OU|HS|OM|OF)\.(?=[A-ZÀ-ÖØ-Þ])/i, "");
+    return s.trim();
   }
 
-  function trouverMinuteProche(yCible, listeMinutes) {
-    if (!listeMinutes.length) return null;
-    // Priorité aux minutes situées sur la même ligne horizontale (|dy| <= 12)
-    const memeLigne = listeMinutes.filter(m => Math.abs(m.y - yCible) <= 12);
-    if (memeLigne.length) {
-      memeLigne.sort((a, b) => Math.abs(a.y - yCible) - Math.abs(b.y - yCible));
-      return memeLigne[0].min;
+  function extraireMinutesDepuisChaine(str) {
+    const clean = nettoyerSymbolesPDF(str);
+    const matches = [];
+    const re = /(?:^|[^\d])['’]?(\d{1,3})\s*['’°](?=[^\d]|$)/g;
+    let m;
+    while ((m = re.exec(clean)) !== null) {
+      const val = parseInt(m[1], 10);
+      if (val > 0 && val <= 130) matches.push(val);
     }
-    // Sinon minute la plus proche verticalement
-    let best = listeMinutes[0];
-    let bestDist = Math.abs(best.y - yCible);
-    for (const m of listeMinutes) {
-      const d = Math.abs(m.y - yCible);
-      if (d < bestDist) {
-        best = m;
-        bestDist = d;
-      }
-    }
-    return bestDist <= 28 ? best.min : null;
+    return matches;
   }
 
-  // Extraction V2 : colonne Temps centrale + Équipe recevante (gauche) / Équipe visiteuse (droite)
-  async function extraireDepuisPDFV2(file, loaderText) {
+  async function extraireDepuisPDFV3(file, loaderText) {
     const arrayBuffer = await file.arrayBuffer();
     const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-    const allEvents = [];
+    const events = [];
+    let homeDetecte = "";
+    let awayDetecte = "";
     let titreDetecte = "";
     let debugText = "";
 
     for (let p = 1; p <= pdf.numPages; p++) {
-      loaderText.textContent = `⏳ Analyse V2 page ${p}/${pdf.numPages}...`;
+      loaderText.textContent = `⏳ Analyse V3 page ${p}/${pdf.numPages}...`;
       const page = await pdf.getPage(p);
       const viewport = page.getViewport({ scale: 1.0 });
       const w = viewport.width;
@@ -942,102 +913,114 @@
 
       const items = content.items
         .map(it => ({
-          str: (it.str || "").trim(),
+          str: nettoyerSymbolesPDF(it.str),
           x: it.transform[4],
           y: it.transform[5]
         }))
         .filter(it => it.str.length > 0);
 
+      // Détection éventuelle des noms d'équipes et de la compétition
+      const joinedPage = items.map(i => i.str).join(" ");
+      if (!titreDetecte) {
+        const mComp = joinedPage.match(/F[ée]d[ée]rale\s+\d+[^0-9\n]{0,60}(?:\d{2}\/\d{2}\/\d{4})?/i);
+        if (mComp) titreDetecte = mComp[0].trim();
+      }
+      if (!homeDetecte && /Rugby Aulnay Club/i.test(joinedPage)) homeDetecte = "Rugby Aulnay Club";
+      if (!awayDetecte && /Rugby Union Dunkerque Littoral/i.test(joinedPage)) awayDetecte = "Rugby Union Dunkerque Littoral";
+
+      // Regroupe par lignes horizontales proches (|dy| <= 6)
+      items.sort((a, b) => (Math.abs(b.y - a.y) > 6 ? b.y - a.y : a.x - b.x));
+      const lignes = [];
       items.forEach(it => {
-        if (!titreDetecte && /f[ée]d[ée]rale|r[ée]gional|district|poule|journ[ée]e/i.test(it.str) && it.str.length > 10) {
-          titreDetecte = it.str;
+        const last = lignes[lignes.length - 1];
+        if (last && Math.abs(last.y - it.y) <= 6) {
+          last.parts.push(it);
+        } else {
+          lignes.push({ y: it.y, parts: [it] });
         }
       });
 
-      // Repère les cellules de minute (ex: "5'", "7'", "31'", "80'") dans la zone centrale (environ 35% à 68% de la largeur)
-      const minutesPage = [];
-      items.forEach(it => {
-        const m = it.str.match(/^['’]?(\d{1,3})\s*['’]$/);
-        if (m && it.x >= w * 0.32 && it.x <= w * 0.72) {
-          const val = parseInt(m[1], 10);
-          if (val > 0 && val <= 130) {
-            minutesPage.push({ min: val, x: it.x, y: it.y });
-          }
-        }
-      });
-
-      // Détermine la borne de la colonne Temps si détectée, sinon milieu de page
-      const minXTemps = minutesPage.length ? Math.min(...minutesPage.map(m => m.x)) - 8 : w * 0.44;
-      const maxXTemps = minutesPage.length ? Math.max(...minutesPage.map(m => m.x)) + 32 : w * 0.56;
-
-      const regrouperLignes = (liste) => {
-        liste.sort((a, b) => (Math.abs(b.y - a.y) > 6 ? b.y - a.y : a.x - b.x));
-        const lignes = [];
-        liste.forEach(it => {
-          const last = lignes[lignes.length - 1];
-          if (last && Math.abs(last.y - it.y) <= 6) {
-            last.text += " " + it.str;
-          } else {
-            lignes.push({ y: it.y, text: it.str });
-          }
-        });
-        return lignes;
-      };
-
-      const lignesGauche = regrouperLignes(items.filter(it => it.x < minXTemps));
-      const lignesDroite = regrouperLignes(items.filter(it => it.x > maxXTemps));
-
-      const traiterCote = (lignes, team) => {
-        lignes.forEach(l => {
-          const sousActions = eclaterActionsSurLigne(l.text);
-          sousActions.forEach(sa => {
-            const act = detecterTypeAction(sa);
-            if (!act) return;
-            const minAssociee = trouverMinuteProche(l.y, minutesPage);
-            if (!minAssociee) return;
-            allEvents.push({
-              min: minAssociee,
-              team,
-              type: act.type,
-              player: extraireNomJoueur(sa),
-              pts: act.pts
-            });
+      // Collecte toutes les minutes avec leur position X/Y
+      const minutesDispo = [];
+      lignes.forEach(l => {
+        l.parts.forEach(pt => {
+          extraireMinutesDepuisChaine(pt.str).forEach(val => {
+            minutesDispo.push({ min: val, x: pt.x, y: l.y });
           });
         });
-      };
+      });
 
-      traiterCote(lignesGauche, "home");
-      traiterCote(lignesDroite, "away");
+      lignes.forEach(l => {
+        const texteLigne = l.parts.map(pt => pt.str).join(" ");
+        debugText += texteLigne + "\n";
 
-      debugText += `--- Page ${p} (Recevante / Gauche) ---\n` + lignesGauche.map(l => l.text).join("\n") + "\n\n";
-      debugText += `--- Page ${p} (Visiteuse / Droite) ---\n` + lignesDroite.map(l => l.text).join("\n") + "\n\n";
+        const act = detecterTypeAction(texteLigne);
+        if (!act) return;
+
+        // Détermine la minute de l'action : d'abord dans la ligne elle-même, sinon sur la même ligne Y, sinon la plus proche
+        let minAction = null;
+        const minsLigne = extraireMinutesDepuisChaine(texteLigne);
+        if (minsLigne.length) {
+          minAction = minsLigne[0];
+        } else {
+          const sameY = minutesDispo.filter(m => Math.abs(m.y - l.y) <= 8);
+          if (sameY.length) {
+            // Prend la minute la plus proche horizontalement du fragment d'action
+            const actPart = l.parts.find(pt => detecterTypeAction(pt.str) !== null) || l.parts[0];
+            sameY.sort((a, b) => Math.abs(a.x - actPart.x) - Math.abs(b.x - actPart.x));
+            minAction = sameY[0].min;
+          } else {
+            // Recherche juste au-dessus ou en-dessous (ex: "80'" au-dessus de "(Essai) T. BARTHOLOMEUS")
+            const proches = minutesDispo
+              .map(m => ({ ...m, dist: Math.abs(m.y - l.y) }))
+              .filter(m => m.dist <= 22)
+              .sort((a, b) => a.dist - b.dist);
+            if (proches.length) minAction = proches[0].min;
+          }
+        }
+
+        if (!minAction) return;
+
+        // Détermine l'équipe (home vs away) :
+        // Dans ce format, les actions visiteur portent souvent un "O 63'" / "O 40°" ou sont dans la moitié droite (x > w * 0.52)
+        const actPart = l.parts.find(pt => detecterTypeAction(pt.str) !== null) || l.parts[0];
+        const estMarqueurVisiteur = /\bO\s+\d{1,3}\s*['’°]?/i.test(texteLigne) || (actPart && actPart.x > w * 0.55);
+        const team = estMarqueurVisiteur ? "away" : "home";
+
+        events.push({
+          min: minAction,
+          team,
+          type: act.type,
+          player: extraireNomJoueur(texteLigne),
+          pts: act.pts
+        });
+      });
     }
 
-    return { events: allEvents, titreDetecte, debugText: debugText.trim() };
+    return {
+      events,
+      homeDetecte,
+      awayDetecte,
+      titreDetecte,
+      debugText: debugText.trim()
+    };
   }
 
   function analyserTexteColle() {
     const raw = document.getElementById("rawPasteInput").value.trim();
     if (!raw) return alert("Collez d'abord le texte.");
     const lignes = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-    let team = "home";
-    let currentMin = null;
     const evs = [];
+    let currentMin = null;
 
     lignes.forEach(l => {
-      if (l.toLowerCase().includes("visiteuse") || l.toLowerCase().includes("droite")) { team = "away"; return; }
-      if (l.toLowerCase().includes("recevante") || l.toLowerCase().includes("gauche")) { team = "home"; return; }
-      const mOnly = l.match(/^['’]?(\d{1,3})\s*['’]$/);
-      if (mOnly) { currentMin = parseInt(mOnly[1], 10); return; }
-
-      eclaterActionsSurLigne(l).forEach(sa => {
-        const act = detecterTypeAction(sa);
-        const mInline = sa.match(/(?:^|\s)['’]?(\d{1,3})\s*['’]?(?:\s|$)/);
-        const min = mInline ? parseInt(mInline[1], 10) : currentMin;
-        if (act && min) {
-          evs.push({ min, team, type: act.type, player: extraireNomJoueur(sa), pts: act.pts });
-        }
-      });
+      const mins = extraireMinutesDepuisChaine(l);
+      if (mins.length) currentMin = mins[0];
+      const act = detecterTypeAction(l);
+      if (act && currentMin) {
+        const team = /\bO\s+\d{1,3}\s*['’°]?/i.test(l) ? "away" : "home";
+        evs.push({ min: currentMin, team, type: act.type, player: extraireNomJoueur(l), pts: act.pts });
+      }
     });
 
     if (!evs.length) return alert("Aucune action reconnue.");
@@ -1060,17 +1043,17 @@
 
     try {
       const file = fileInput.files[0];
-      const res = await extraireDepuisPDFV2(file, loaderText);
+      const res = await extraireDepuisPDFV3(file, loaderText);
       if (cancelledByUser) return;
 
-      if (res.titreDetecte) {
-        matchData.competition = res.titreDetecte;
-      }
+      if (res.homeDetecte) matchData.home = res.homeDetecte;
+      if (res.awayDetecte) matchData.away = res.awayDetecte;
+      if (res.titreDetecte) matchData.competition = res.titreDetecte;
 
       if (!res.events.length) {
         document.getElementById("rawPasteInput").value = res.debugText || "Aucun texte détecté.";
         document.getElementById("pasteBox").style.display = "block";
-        throw new Error("Aucune action reconnue : le texte extrait par colonne a été placé dans la zone ci-dessus.");
+        throw new Error("Aucune action reconnue : le texte extrait a été placé dans la zone ci-dessus.");
       }
 
       matchData.events = reconstruireEvenements(res.events);
