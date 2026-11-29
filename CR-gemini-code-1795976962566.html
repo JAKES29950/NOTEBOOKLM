@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Studio Analyse Match IA - NewsOuest / Fil-IA</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #162032;
+      --card-alt: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --home: #38bdf8;
+      --away: #fb923c;
+      --accent: #22c55e;
+      --border: #2d3b55;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 16px;
+    }
+    .container { max-width: 1180px; margin: 0 auto; }
+
+    /* Barre d'outils IA & Paramètres */
+    .toolbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tool-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    input[type="password"], select, input[type="file"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+    .btn {
+      border: none;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: transform 0.15s, opacity 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-primary { background: var(--home); color: #0b1120; }
+    .btn-success { background: var(--accent); color: #0b1120; }
+    .btn-warning { background: var(--away); color: #0b1120; }
+    .btn-ghost { background: var(--card-alt); color: var(--text); border: 1px solid var(--border); }
+
+    #loader {
+      display: none;
+      width: 100%;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid var(--home);
+      color: var(--home);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* Zone exportable en PNG */
+    #exportZone {
+      background: var(--bg);
+      padding: 10px;
+      border-radius: 18px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .competition {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .scoreboard {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 24px;
+      margin: 12px 0;
+      font-size: 1.7rem;
+      font-weight: 800;
+    }
+    .team-home { color: var(--home); }
+    .team-away { color: var(--away); }
+    .score-box {
+      background: var(--bg);
+      padding: 8px 24px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 2.2rem;
+      letter-spacing: 2px;
+    }
+    .halftime { font-size: 0.92rem; color: var(--muted); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+      .scoreboard { font-size: 1.25rem; gap: 12px; }
+      .score-box { font-size: 1.6rem; padding: 6px 14px; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .card h2 {
+      font-size: 1.12rem;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Compte rendu éditorial */
+    .article-prose p {
+      margin-bottom: 14px;
+      text-align: justify;
+      color: #e2e8f0;
+      font-size: 0.97rem;
+    }
+
+    /* Barres comparatives */
+    .stat-row { margin-bottom: 12px; }
+    .stat-labels { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 4px; font-weight: 600; }
+    .stat-bar-bg { display: flex; height: 9px; background: var(--bg); border-radius: 6px; overflow: hidden; }
+    .bar-h { background: var(--home); transition: width 0.5s ease; }
+    .bar-a { background: var(--away); transition: width 0.5s ease; }
+
+    /* Frise horizontale des infériorités numériques */
+    .sinbin-section { margin-bottom: 20px; }
+    .sinbin-track-wrap { margin-top: 12px; }
+    .sinbin-label { font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; display: flex; justify-content: space-between; }
+    .sinbin-track {
+      position: relative;
+      height: 26px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .sinbin-halfline {
+      position: absolute;
+      left: 50%;
+      top: 0; bottom: 0;
+      width: 2px;
+      background: rgba(255,255,255,0.2);
+      z-index: 1;
+    }
+    .sinbin-block {
+      position: absolute;
+      top: 3px; bottom: 3px;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0b1120;
+      z-index: 2;
+      white-space: nowrap;
+      padding: 0 4px;
+    }
+    .sb-blanc { background: #f8fafc; }
+    .sb-jaune { background: #facc15; }
+    .sb-rouge { background: #ef4444; color: #fff; }
+    .sinbin-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* Chronologie verticale */
+    .timeline { position: relative; padding: 10px 0; }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0; bottom: 0;
+      width: 3px;
+      background: var(--border);
+      transform: translateX(-50%);
+    }
+    .tl-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .tl-side { width: 44%; font-size: 0.9rem; }
+    .tl-left { text-align: right; padding-right: 12px; }
+    .tl-right { text-align: left; padding-left: 12px; }
+    .tl-minute {
+      width: 36px; height: 36px;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.78rem;
+      z-index: 2;
+    }
+    .tl-divider {
+      text-align: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 5px 16px;
+      border-radius: 20px;
+      margin: 16px auto;
+      width: fit-content;
+      position: relative;
+      z-index: 2;
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: var(--home);
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .b-essai, .b-but { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+    .b-transfo, .b-penalite { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .b-blanc { background: #f8fafc; color: #0f172a; }
+    .b-jaune { background: #facc15; color: #0f172a; }
+    .b-rouge { background: #ef4444; color: #ffffff; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Barre de contrôle IA et Multi-Sports -->
+  <div class="toolbar">
+    <div class="tool-group">
+      <select id="sportSelect" onchange="changerSport()">
+        <option value="rugby">🏉 Rugby (80')</option>
+        <option value="football">⚽ Football (90')</option>
+        <option value="handball">🤾 Handball (60')</option>
+      </select>
+      <input type="password" id="apiKeyInput" placeholder="Clé API Gemini (AIza...)" title="Stockée uniquement dans votre navigateur">
+      <input type="file" id="imageInput" accept="image/*">
+      <button class="btn btn-primary" onclick="analyserImageAvecGemini()">✨ Extraire de l'image</button>
+    </div>
+    <div class="tool-group">
+      <button class="btn btn-warning" onclick="exporterPNG()">📸 Exporter Infographie PNG</button>
+    </div>
+    <div id="loader">⏳ Analyse de la feuille de match par Gemini en cours...</div>
+  </div>
+
+  <!-- Zone capturée pour l'export PNG -->
+  <div id="exportZone">
+    <header>
+      <div class="competition" id="compLabel">Fédérale 3 • Poule 15 • Journée 9 • Dimanche 29 novembre</div>
+      <div class="scoreboard">
+        <span class="team-home" id="homeName">RC Trignac</span>
+        <div class="score-box"><span id="homeScore">35</span> - <span id="awayScore">26</span></div>
+        <span class="team-away" id="awayName">RC Concarneau</span>
+      </div>
+      <div class="halftime" id="halftimeLabel">Score à la pause : 21 - 14</div>
+    </header>
+
+    <div class="grid">
+      <!-- Compte rendu rédigé avec sélecteur de ton -->
+      <div class="card">
+        <h2>
+          <span>Compte rendu</span>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <select id="toneSelect" onchange="genererArticle()">
+              <option value="newsouest">Style NewsOuest (Complet)</option>
+              <option value="breve">Brève Réseaux Sociaux</option>
+              <option value="tactique">Focus Discipline & Temps forts</option>
+            </select>
+            <button class="btn btn-success" onclick="copierArticle()">Copier</button>
+          </div>
+        </h2>
+        <div class="article-prose" id="articleOutput"></div>
+      </div>
+
+      <!-- Évolution du score et statistiques comparatives -->
+      <div class="card">
+        <h2>Évolution du score & Statistiques</h2>
+        <canvas id="scoreChart" height="165"></canvas>
+        <div id="statsBars" style="margin-top: 18px;"></div>
+      </div>
+    </div>
+
+    <!-- Frise horizontale des infériorités numériques -->
+    <div class="card sinbin-section">
+      <h2>Chronologie des infériorités numériques & exclusions</h2>
+      <div class="sinbin-track-wrap">
+        <div class="sinbin-label"><span class="team-home" id="sbHomeLabel">RC Trignac</span><span id="sbHomeSummary"></span></div>
+        <div class="sinbin-track" id="sbHomeTrack"><div class="sinbin-halfline"></div></div>
+
+        <div class="sinbin-label"><span class="team-away" id="sbAwayLabel">RC Concarneau</span><span id="sbAwaySummary"></span></div>
+        <div class="sinbin-track" id="sbAwayTrack"><div class="sinbin-halfline"></div></div>
+
+        <div class="sinbin-scale" id="sbScale">
+          <span>0'</span><span>20'</span><span>40' (Mi-temps)</span><span>60'</span><span>80'</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chronologie verticale détaillée -->
+  <div class="card">
+    <h2>Fil chronologique complet de la rencontre</h2>
+    <div class="timeline" id="timelineContainer"></div>
+  </div>
+</div>
+
+<script>
+  // Données initiales : RC Trignac 35 - 26 RC Concarneau
+  let matchData = {
+    sport: "rugby",
+    duration: 80,
+    competition: "Fédérale 3 • Poule 15 • Journée 9 • Dimanche 29 novembre",
+    home: "RC Trignac",
+    away: "RC Concarneau",
+    halftimeScore: "21 - 14",
+    events: [
+      { min: 4, team: "home", type: "Essai", player: "A. Christmann", pts: 5 },
+      { min: 4, team: "home", type: "Transformation", player: "N. Catreveaux", pts: 2 },
+      { min: 20, team: "home", type: "Essai", player: "K. Meriaud", pts: 5 },
+      { min: 20, team: "home", type: "Transformation", player: "N. Catreveaux", pts: 2 },
+      { min: 30, team: "away", type: "Essai", player: "T. Racine", pts: 5 },
+      { min: 30, team: "away", type: "Transformation", player: "G. Gillot", pts: 2 },
+      { min: 32, team: "away", type: "Carton blanc", player: "", pts: 0 },
+      { min: 33, team: "home", type: "Essai", player: "N. Catreveaux", pts: 5 },
+      { min: 33, team: "home", type: "Transformation", player: "N. Catreveaux", pts: 2 },
+      { min: 39, team: "away", type: "Essai", player: "L. Vaillant", pts: 5 },
+      { min: 39, team: "away", type: "Transformation", player: "G. Gillot", pts: 2 },
+      { min: 40, team: "divider", label: "MI-TEMPS : 21 - 14" },
+      { min: 48, team: "home", type: "Essai", player: "L. Guerin", pts: 5 },
+      { min: 48, team: "home", type: "Transformation", player: "N. Catreveaux", pts: 2 },
+      { min: 50, team: "home", type: "Carton blanc", player: "", pts: 0 },
+      { min: 53, team: "away", type: "Essai", player: "E. Schmidt", pts: 5 },
+      { min: 54, team: "home", type: "Carton jaune", player: "", pts: 0 },
+      { min: 62, team: "home", type: "Carton jaune", player: "", pts: 0 },
+      { min: 64, team: "away", type: "Carton jaune", player: "", pts: 0 },
+      { min: 65, team: "away", type: "Essai", player: "T. Racine", pts: 5 },
+      { min: 65, team: "away", type: "Transformation", player: "G. Gillot", pts: 2 },
+      { min: 69, team: "away", type: "Carton blanc", player: "", pts: 0 },
+      { min: 70, team: "home", type: "Essai", player: "L. Guerin", pts: 5 },
+      { min: 70, team: "home", type: "Transformation", player: "N. Catreveaux", pts: 2 },
+      { min: 76, team: "home", type: "Carton rouge", player: "", pts: 0 },
+      { min: 76, team: "away", type: "Carton rouge", player: "", pts: 0 }
+    ]
+  };
+
+  let chartInstance = null;
+
+  // Restauration de la clé API sauvegardée
+  window.onload = () => {
+    const savedKey = localStorage.getItem("gemini_api_key_filia");
+    if (savedKey) document.getElementById("apiKeyInput").value = savedKey;
+    toutActualiser();
+  };
+
+  function changerSport() {
+    const sport = document.getElementById("sportSelect").value;
+    matchData.sport = sport;
+    matchData.duration = sport === "rugby" ? 80 : (sport === "football" ? 90 : 60);
+    toutActualiser();
+  }
+
+  function toutActualiser() {
+    // Calcul des totaux
+    const hTotal = matchData.events.filter(e => e.team === "home").reduce((s, e) => s + (e.pts || 0), 0);
+    const aTotal = matchData.events.filter(e => e.team === "away").reduce((s, e) => s + (e.pts || 0), 0);
+
+    document.getElementById("compLabel").textContent = matchData.competition;
+    document.getElementById("homeName").textContent = matchData.home;
+    document.getElementById("awayName").textContent = matchData.away;
+    document.getElementById("homeScore").textContent = hTotal;
+    document.getElementById("awayScore").textContent = aTotal;
+    document.getElementById("halftimeLabel").textContent = "Score à la pause : " + matchData.halftimeScore;
+
+    dessinerChronologie();
+    dessinerStats();
+    dessinerGraphique();
+    dessinerCartons();
+    genererArticle();
+  }
+
+  function dessinerChronologie() {
+    const tl = document.getElementById("timelineContainer");
+    tl.innerHTML = "";
+    matchData.events.forEach(ev => {
+      if (ev.team === "divider") {
+        tl.innerHTML += `<div class="tl-divider">${ev.label}</div>`;
+        return;
+      }
+      let badge = "b-essai";
+      const t = ev.type.toLowerCase();
+      if (t.includes("transfo") || t.includes("pénalité") || t.includes("drop")) badge = "b-transfo";
+      else if (t.includes("blanc")) badge = "b-blanc";
+      else if (t.includes("jaune") || t.includes("2 min")) badge = "b-jaune";
+      else if (t.includes("rouge")) badge = "b-rouge";
+
+      const txt = `${ev.player ? `<strong>${ev.player}</strong> ` : ""}<span class="badge ${badge}">${ev.type}</span>`;
+      tl.innerHTML += `
+        <div class="tl-item">
+          <div class="tl-side tl-left">${ev.team === "home" ? txt : ""}</div>
+          <div class="tl-minute">${ev.min}'</div>
+          <div class="tl-side tl-right">${ev.team === "away" ? txt : ""}</div>
+        </div>
+      `;
+    });
+  }
+
+  function dessinerStats() {
+    const types = [...new Set(matchData.events.filter(e => e.team !== "divider").map(e => e.type))];
+    const container = document.getElementById("statsBars");
+    container.innerHTML = "";
+    types.forEach(type => {
+      const h = matchData.events.filter(e => e.team === "home" && e.type === type).length;
+      const a = matchData.events.filter(e => e.team === "away" && e.type === type).length;
+      const tot = h + a || 1;
+      container.innerHTML += `
+        <div class="stat-row">
+          <div class="stat-labels"><span>${h}</span><span>${type}</span><span>${a}</span></div>
+          <div class="stat-bar-bg">
+            <div class="bar-h" style="width:${(h / tot) * 100}%"></div>
+            <div class="bar-a" style="width:${(a / tot) * 100}%"></div>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  function dessinerGraphique() {
+    let hPts = 0, aPts = 0;
+    const labels = ["0'"];
+    const hSeries = [0], aSeries = [0];
+
+    matchData.events.forEach(ev => {
+      if (ev.pts > 0) {
+        if (ev.team === "home") hPts += ev.pts;
+        if (ev.team === "away") aPts += ev.pts;
+        labels.push(ev.min + "'");
+        hSeries.push(hPts);
+        aSeries.push(aPts);
+      }
+    });
+    labels.push(matchData.duration + "'");
+    hSeries.push(hPts);
+    aSeries.push(aPts);
+
+    if (chartInstance) chartInstance.destroy();
+    chartInstance = new Chart(document.getElementById("scoreChart"), {
+      type: "line",
+      data: {
+        labels: labels,
+        datasets: [
+          { label: matchData.home, data: hSeries, borderColor: "#38bdf8", backgroundColor: "rgba(56,189,248,0.15)", fill: true, stepped: true, tension: 0 },
+          { label: matchData.away, data: aSeries, borderColor: "#fb923c", backgroundColor: "rgba(251,146,60,0.15)", fill: true, stepped: true, tension: 0 }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { labels: { color: "#f8fafc" } } },
+        scales: {
+          x: { ticks: { color: "#94a3b8" }, grid: { color: "#2d3b55" } },
+          y: { ticks: { color: "#94a3b8" }, grid: { color: "#2d3b55" }, beginAtZero: true }
+        }
+      }
+    });
+  }
+
+  function dessinerCartons() {
+    const dur = matchData.duration;
+    const tempDur = matchData.sport === "handball" ? 2 : 10;
+    document.getElementById("sbHomeLabel").textContent = matchData.home;
+    document.getElementById("sbAwayLabel").textContent = matchData.away;
+    document.getElementById("sbScale").innerHTML = `<span>0'</span><span>${dur/4}'</span><span>${dur/2}' (Pause)</span><span>${(dur*3)/4}'</span><span>${dur}'</span>`;
+
+    ["home", "away"].forEach(side => {
+      const track = document.getElementById(side === "home" ? "sbHomeTrack" : "sbAwayTrack");
+      const summary = document.getElementById(side === "home" ? "sbHomeSummary" : "sbAwaySummary");
+      track.innerHTML = `<div class="sinbin-halfline"></div>`;
+
+      const cards = matchData.events.filter(e => e.team === side && (e.type.toLowerCase().includes("carton") || e.type.toLowerCase().includes("2 min")));
+      let tempMin = 0;
+
+      cards.forEach(c => {
+        const t = c.type.toLowerCase();
+        const isRed = t.includes("rouge");
+        const span = isRed ? (dur - c.min) : Math.min(tempDur, dur - c.min);
+        if (!isRed) tempMin += span;
+
+        const leftPct = (c.min / dur) * 100;
+        const widthPct = Math.max((span / dur) * 100, 3);
+        let cls = "sb-jaune";
+        if (t.includes("blanc")) cls = "sb-blanc";
+        if (isRed) cls = "sb-rouge";
+
+        track.innerHTML += `<div class="sinbin-block ${cls}" style="left:${leftPct}%; width:${widthPct}%" title="${c.type} à la ${c.min}'">${c.min}'</div>`;
+      });
+
+      summary.textContent = cards.length ? `${cards.length} sanction(s) • ${tempMin} min d'infériorité temporaire` : "Aucune sanction";
+    });
+  }
+
+  function genererArticle() {
+    const tone = document.getElementById("toneSelect").value;
+    const hTotal = matchData.events.filter(e => e.team === "home").reduce((s, e) => s + (e.pts || 0), 0);
+    const aTotal = matchData.events.filter(e => e.team === "away").reduce((s, e) => s + (e.pts || 0), 0);
+    const hScores = matchData.events.filter(e => e.team === "home" && e.pts >= 3).map(e => `${e.player} (${e.min}')`).join(", ");
+    const aScores = matchData.events.filter(e => e.team === "away" && e.pts >= 3).map(e => `${e.player} (${e.min}')`).join(", ");
+    const hCards = matchData.events.filter(e => e.team === "home" && e.type.toLowerCase().includes("carton")).length;
+    const aCards = matchData.events.filter(e => e.team === "away" && e.type.toLowerCase().includes("carton")).length;
+    const winner = hTotal >= aTotal ? matchData.home : matchData.away;
+    const out = document.getElementById("articleOutput");
+
+    if (tone === "breve") {
+      out.innerHTML = `<p>Score final : ${matchData.home} ${hTotal} - ${aTotal} ${matchData.away} (${matchData.halftimeScore} à la pause). Dans un duel engagé, ${winner} décroche la victoire. Côté ${matchData.home}, les réalisations sont signées ${hScores || "le collectif local"}. Pour ${matchData.away}, ${aScores || "les visiteurs"} ont trouvé la faille dans une fin de match marquée par ${hCards + aCards} cartons au total.</p>`;
+    } else if (tone === "tactique") {
+      out.innerHTML = `<p>La gestion des temps faibles et de la discipline a dicté le scénario de cette opposition entre ${matchData.home} et ${matchData.away} (${hTotal}-${aTotal}). Avec ${hCards} cartons concédés par les locaux contre ${aCards} pour les visiteurs, chaque infériorité numérique a immédiatement ouvert des brèches exploitées par ${hScores || "l'attaque locale"} d'un côté et ${aScores || "l'attaque visiteuse"} de l'autre. La bascule s'est opérée dans le dernier quart d'heure lorsque ${winner} a su reprendre le contrôle du tableau d'affichage malgré la tension de fin de partie.</p>`;
+    } else {
+      out.innerHTML = `
+        <p>Au terme d'une rencontre animée et riche en rebondissements, ${winner} a eu le dernier mot sur le score de ${hTotal} à ${aTotal} face à son adversaire du jour. Dès le premier acte, les deux formations se sont livré un duel offensif soutenu, permettant d'atteindre la pause sur la marque de ${matchData.halftimeScore}. Les locaux de ${matchData.home} ont appuyé sur l'accélérateur grâce aux réalisations de ${hScores || "leurs attaquants"}, tandis que ${matchData.away} est resté au contact par l'intermédiaire de ${aScores || "ses finisseurs"}.</p>
+        <p>La seconde période a confirmé l'intensité des débats, rythmée par plusieurs tournants disciplinaires avec ${hCards} sanctions côté ${matchData.home} et ${aCards} côté ${matchData.away}. Loin de fermer le jeu, les deux équipes ont multiplié les initiatives jusqu'au coup de sifflet final, offrant au public un spectacle complet où la lucidité dans les moments clés a permis de sceller l'issue de la rencontre.</p>
+      `;
+    }
+  }
+
+  function copierArticle() {
+    navigator.clipboard.writeText(document.getElementById("articleOutput").innerText);
+    alert("Compte rendu copié dans le presse-papiers !");
+  }
+
+  // Export PNG haute définition de l'infographie
+  function exporterPNG() {
+    const zone = document.getElementById("exportZone");
+    html2canvas(zone, { backgroundColor: "#0b1120", scale: 2 }).then(canvas => {
+      const link = document.createElement("a");
+      link.download = `infographie-${matchData.home.replace(/\s+/g, '-')}-vs-${matchData.away.replace(/\s+/g, '-')}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+  }
+
+  // Extraction automatique depuis une image via Gemini API
+  async function analyserImageAvecGemini() {
+    const apiKey = document.getElementById("apiKeyInput").value.trim();
+    const fileInput = document.getElementById("imageInput");
+    if (!apiKey) return alert("Veuillez renseigner votre clé API Gemini.");
+    if (!fileInput.files.length) return alert("Veuillez sélectionner une capture d'écran de feuille de match.");
+
+    localStorage.setItem("gemini_api_key_filia", apiKey);
+    const loader = document.getElementById("loader");
+    loader.style.display = "block";
+
+    try {
+      const file = fileInput.files[0];
+      const base64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(",")[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      const prompt = `Analyse cette feuille de match sportive (actions à gauche = équipe domicile "home", actions à droite = équipe extérieure "away").
+      Renvoie UNIQUEMENT un objet JSON valide sans balises markdown ni texte autour, respectant strictement cette structure :
+      {
+        "sport": "rugby",
+        "duration": 80,
+        "competition": "Compétition et date si visibles, sinon Match officiel",
+        "home": "Nom équipe domicile (ou Équipe Domicile)",
+        "away": "Nom équipe extérieure (ou Équipe Extérieure)",
+        "halftimeScore": "Score mi-temps ex: 21 - 14",
+        "events": [
+          {"min": 4, "team": "home", "type": "Essai", "player": "Nom Joueur", "pts": 5},
+          {"min": 40, "team": "divider", "label": "MI-TEMPS : 21 - 14"}
+        ]
+      }
+      Barème pts : Rugby (Essai=5, Transformation=2, Pénalité=3, Drop=3, Cartons=0) ; Football/Handball (But=1, Cartons=0).`;
+
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: prompt },
+              { inline_data: { mime_type: file.type, data: base64 } }
+            ]
+          }]
+        })
+      });
+
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+
+      let rawText = data.candidates[0].content.parts[0].text.trim();
+      rawText = rawText.replace(/^```json/i, "").replace(/```$/i, "").trim();
+      const parsed = JSON.parse(rawText);
+
+      matchData = parsed;
+      document.getElementById("sportSelect").value = matchData.sport || "rugby";
+      toutActualiser();
+    } catch (err) {
+      alert("Erreur lors de l'analyse : " + err.message);
+    } finally {
+      loader.style.display = "none";
+    }
+  }
+</script>
+</body>
+</html>
