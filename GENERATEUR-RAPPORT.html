@@ -378,7 +378,7 @@
           <option value="handball">🤾 Handball (60')</option>
         </select>
         <input type="file" id="pdfInput" accept=".pdf,application/pdf" title="Télécharger la feuille de match PDF">
-        <button class="btn btn-primary" id="btnExtractPdf" onclick="analyserPDF()">📄 Analyser le PDF (V3.3)</button>
+        <button class="btn btn-primary" id="btnExtractPdf" onclick="analyserPDF()">📄 Analyser le PDF (V3.4)</button>
         <button class="btn btn-secondary" onclick="basculerZoneTexte()">📋 Coller texte</button>
       </div>
       <div class="tool-group">
@@ -881,7 +881,6 @@
     return s.trim();
   }
 
-  // Extrait uniquement les minutes suivies d'une apostrophe ou ° (évite les scores bruts 82, 20, 47, 5)
   function extraireMinutesMarquees(str) {
     const clean = nettoyerSymbolesPDF(str);
     const matches = [];
@@ -910,7 +909,7 @@
     let debugText = "";
 
     for (let p = 1; p <= pdf.numPages; p++) {
-      loaderText.textContent = `⏳ Analyse V3.3 page ${p}/${pdf.numPages}...`;
+      loaderText.textContent = `⏳ Analyse V3.4 page ${p}/${pdf.numPages}...`;
       const page = await pdf.getPage(p);
       const viewport = page.getViewport({ scale: 1.0 });
       const w = viewport.width;
@@ -932,22 +931,23 @@
       if (!homeDetecte && /Rugby Aulnay Club/i.test(joinedPage)) homeDetecte = "Rugby Aulnay Club";
       if (!awayDetecte && /Rugby Union Dunkerque Littoral/i.test(joinedPage)) awayDetecte = "Rugby Union Dunkerque Littoral";
 
-      items.sort((a, b) => (Math.abs(b.y - a.y) > 4.5 ? b.y - a.y : a.x - b.x));
+      items.sort((a, b) => (Math.abs(b.y - a.y) > 4 ? b.y - a.y : a.x - b.x));
       const lignes = [];
       items.forEach(it => {
         const last = lignes[lignes.length - 1];
-        if (last && Math.abs(last.y - it.y) <= 4.5) {
+        if (last && Math.abs(last.y - it.y) <= 4) {
           last.parts.push(it);
         } else {
           lignes.push({ y: it.y, parts: [it] });
         }
       });
 
-      const minutesDispo = [];
+      // Collecte toutes les minutes marquées avec leur position x et y exacte
+      const minutesItems = [];
       lignes.forEach(l => {
         l.parts.forEach(pt => {
           extraireMinutesMarquees(pt.str).forEach(val => {
-            minutesDispo.push({ min: val, x: pt.x, y: l.y });
+            minutesItems.push({ min: val, x: pt.x, y: l.y });
           });
         });
       });
@@ -965,35 +965,44 @@
           const act = detecterTypeAction(frag);
           if (!act) return;
 
-          // Détermine d'abord la minute associée (dans le fragment, la ligne ou à proximité verticale)
+          // Position x de l'élément contenant l'action sur la ligne
+          const actPart = l.parts.find(pt => detecterTypeAction(pt.str) !== null) || l.parts[0];
+          const actX = actPart ? actPart.x : w * 0.25;
+
+          // Détermine l'équipe selon la position x de l'action sur la page :
+          // à droite (x > w * 0.55) => visiteur ("away"), sinon domicile ("home")
+          const estVisiteur = actX > w * 0.55 || /^\(\s*(?:Essai|Transformation|Transfo|P[ée]nalit[ée]|Drop|But)\s*\)/i.test(frag) && actX > w * 0.45;
+          const team = estVisiteur ? "away" : "home";
+
+          // Cherche la minute : d'abord dans le fragment, puis sur la même ligne (|dy| <= 4) du même côté, puis au plus proche
           let minAction = null;
           const minsFrag = extraireMinutesMarquees(frag);
-          const minsLigne = extraireMinutesMarquees(texteLigne);
           if (minsFrag.length) {
             minAction = minsFrag[minsFrag.length - 1];
-          } else if (minsLigne.length) {
-            minAction = minsLigne[0];
           } else {
-            const proches = minutesDispo
-              .map(m => ({ ...m, dist: Math.abs(m.y - l.y) }))
-              .filter(m => m.dist <= 16)
-              .sort((a, b) => a.dist - b.dist);
-            if (proches.length) minAction = proches[0].min;
+            const sameLineSameSide = minutesItems.filter(m =>
+              Math.abs(m.y - l.y) <= 4 &&
+              (team === "away" ? m.x > w * 0.5 : m.x <= w * 0.5)
+            );
+            if (sameLineSameSide.length) {
+              sameLineSameSide.sort((a, b) => Math.abs(a.x - actX) - Math.abs(b.x - actX));
+              minAction = sameLineSameSide[0].min;
+            } else {
+              const sameLineAny = minutesItems.filter(m => Math.abs(m.y - l.y) <= 4);
+              if (sameLineAny.length) {
+                sameLineAny.sort((a, b) => Math.abs(a.x - actX) - Math.abs(b.x - actX));
+                minAction = sameLineAny[0].min;
+              } else {
+                const proches = minutesItems
+                  .map(m => ({ ...m, dist: Math.abs(m.y - l.y) }))
+                  .filter(m => m.dist <= 10)
+                  .sort((a, b) => a.dist - b.dist);
+                if (proches.length) minAction = proches[0].min;
+              }
+            }
           }
 
           if (!minAction) return;
-
-          // Détermine l'équipe (home vs away) :
-          // - Si la ligne commence par une minute (ex: "2' S. MERCKX (Essai)") ou si l'action est dans la moitié gauche (x < w * 0.48), c'est DOMICILE ("home")
-          // - Si le fragment commence par "(Essai)..." ou est un carton à droite (x > w * 0.58), c'est VISITEUR ("away")
-          const actPart = l.parts.find(pt => detecterTypeAction(pt.str) !== null) || l.parts[0];
-          const commenceParMinute = /^\d{1,3}\s*['’°]/.test(texteLigne.trim());
-          const estVisiteur =
-            !commenceParMinute &&
-            (/^\(\s*(?:Essai|Transformation|Transfo|P[ée]nalit[ée]|Drop|But)\s*\)/i.test(frag) ||
-             (actPart && actPart.x > w * 0.58));
-
-          const team = estVisiteur ? "away" : "home";
 
           events.push({
             min: minAction,
