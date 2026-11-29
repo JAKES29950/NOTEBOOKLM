@@ -6,12 +6,13 @@
   <title>Studio Analyse Match PDF - NewsOuest / Fil-IA</title>
 
   <!-- Favicon Chronomètre 3D Multi-Support -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%237dd3fc'/%3E%3Cstop offset='55%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%230c4a6e'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x='26' y='2' width='12' height='7' rx='3' fill='%23f59e0b'/%3E%3Cpath d='M48 12l5-5 4 4-5 5z' fill='%23fb923c'/%3E%3Ccircle cx='32' cy='35' r='26' fill='url(%23g)' stroke='%23f8fafc' stroke-width='3'/%3E%3Ccircle cx='32' cy='35' r='20' fill='%230f172a'/%3E%3Cpath d='M32 19v16l11 7' stroke='%2338bdf8' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='32' cy='35' r='3.5' fill='%23facc15'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%237dd3fc'/%3E%3Cstop offset='55%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%230c4a6e'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x='26' y='2' width='12' height='7' rx='3' fill='%23f59e0b'/%3E%3Cpath d='M48 12l5-5 4 4-5 5z' fill='%23fb923c'/%3E%3Ccircle cx='32' cy='35' r='26' fill='url(%23g)' stroke='%23f8fafc' stroke-width='3'/%3E%3Ccircle cx='32' cy='35' r='20' fill='rgb(15,23,42)'/%3E%3Cpath d='M32 19v16l11 7' stroke='%2338bdf8' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='32' cy='35' r='3.5' fill='%23facc15'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Crect x='26' y='4' width='12' height='6' rx='3' fill='%23f59e0b'/%3E%3Ccircle cx='32' cy='36' r='24' fill='%230284c7' stroke='%23ffffff' stroke-width='3'/%3E%3Ccircle cx='32' cy='36' r='18' fill='%230f172a'/%3E%3Cpath d='M32 21v15l10 6' stroke='%2338bdf8' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='32' cy='36' r='3.5' fill='%23facc15'/%3E%3C/svg%3E">
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
       --bg: #11192e;
@@ -58,7 +59,7 @@
     }
     .tool-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-    input[type="password"], input[type="text"], input[type="number"], select, input[type="file"] {
+    input[type="password"], input[type="text"], input[type="number"], select, input[type="file"], textarea {
       background: linear-gradient(180deg, #0d1424 0%, #162138 100%);
       color: var(--text);
       border: 1px solid rgba(255, 255, 255, 0.18);
@@ -129,6 +130,23 @@
       border-radius: 14px;
       font-weight: 700;
       text-align: center;
+    }
+
+    #pasteBox {
+      display: none;
+      width: 100%;
+      margin-top: 6px;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(11, 17, 32, 0.75);
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+    #pasteBox textarea {
+      width: 100%;
+      min-height: 95px;
+      margin-bottom: 8px;
+      font-family: inherit;
+      resize: vertical;
     }
 
     #exportZone {
@@ -361,15 +379,23 @@
           <option value="football">⚽ Football (90')</option>
           <option value="handball">🤾 Handball (60')</option>
         </select>
-        <input type="password" id="apiKeyInput" placeholder="Clé API Gemini (optionnel)">
         <input type="file" id="pdfInput" accept=".pdf,application/pdf" title="Télécharger un PDF contenant les actions">
-        <button class="btn btn-primary" id="btnExtractPdf" onclick="analyserPDF()">📄 Charger & analyser le PDF</button>
+        <button class="btn btn-primary" id="btnExtractPdf" onclick="analyserPDF()">📄 Analyser le PDF (100% Local)</button>
+        <button class="btn btn-secondary" onclick="basculerZoneTexte()">📋 Coller texte</button>
       </div>
       <div class="tool-group">
         <button class="btn btn-secondary" onclick="exporterJSON()">💾 JSON</button>
         <button class="btn btn-secondary" onclick="document.getElementById('jsonImport').click()">📂 Charger</button>
         <input type="file" id="jsonImport" accept=".json" style="display:none" onchange="importerJSON(event)">
         <button class="btn btn-warning" onclick="exporterPNG()">📸 PNG 3D</button>
+      </div>
+    </div>
+
+    <div id="pasteBox">
+      <textarea id="rawPasteInput" placeholder="Collez ici le texte copié depuis votre PDF ou la feuille de match (ex: 4' Essai A. Christmann, 30' Essai T. Racine...)"></textarea>
+      <div class="tool-group">
+        <button class="btn btn-success" onclick="analyserTexteColle()">⚡ Extraire les actions collées</button>
+        <button class="btn btn-secondary" onclick="basculerZoneTexte()">Fermer</button>
       </div>
     </div>
 
@@ -514,18 +540,19 @@
   };
 
   let chartInstance = null;
-  let activeController = null;
   let cancelledByUser = false;
 
   window.onload = () => {
-    const savedKey = localStorage.getItem("gemini_api_key_filia");
-    if (savedKey) document.getElementById("apiKeyInput").value = savedKey;
     toutActualiser();
   };
 
+  function basculerZoneTexte() {
+    const box = document.getElementById("pasteBox");
+    box.style.display = box.style.display === "block" ? "none" : "block";
+  }
+
   function annulerAnalyse() {
     cancelledByUser = true;
-    if (activeController) activeController.abort();
     document.getElementById("loader").style.display = "none";
     document.getElementById("btnExtractPdf").disabled = false;
   }
@@ -848,22 +875,51 @@
     reader.readAsText(file);
   }
 
-  async function extraireTextePDF(file) {
+  // Lecture hybride 100% locale : texte natif PDF.js puis OCR Tesseract si PDF scanné/image
+  async function extraireTexteOuOCR(file, loaderText) {
     const arrayBuffer = await file.arrayBuffer();
     const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-    let texteComplet = "";
+    let texteNatif = "";
+
     for (let i = 1; i <= pdf.numPages; i++) {
       const page = await pdf.getPage(i);
       const content = await page.getTextContent();
-      texteComplet += content.items.map(item => item.str).join(" ") + "\n";
+      texteNatif += content.items.map(item => item.str).join(" ") + "\n";
     }
-    return texteComplet.replace(/\s+/g, " ").trim();
+    texteNatif = texteNatif.replace(/\s+/g, " ").trim();
+
+    if (texteNatif.length >= 25) {
+      return texteNatif;
+    }
+
+    // Si le PDF est composé d'images sans texte natif : OCR local via Tesseract.js
+    let texteOCR = "";
+    for (let i = 1; i <= pdf.numPages; i++) {
+      if (cancelledByUser) return "";
+      loaderText.textContent = `🔍 Lecture optique locale (OCR) page ${i}/${pdf.numPages}...`;
+      const page = await pdf.getPage(i);
+      const viewport = page.getViewport({ scale: 2.0 });
+      const canvas = document.createElement("canvas");
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+
+      const result = await Tesseract.recognize(canvas, "fra", {
+        logger: m => {
+          if (m.status === "recognizing text" && !cancelledByUser) {
+            loaderText.textContent = `🔍 Lecture optique page ${i}/${pdf.numPages} : ${Math.round(m.progress * 100)}%`;
+          }
+        }
+      });
+      texteOCR += " " + (result.data.text || "");
+    }
+    return texteOCR.replace(/\s+/g, " ").trim();
   }
 
-  // Parseur local découpant chaque occurrence horodatée (ex: "4'", "30'", "76'") même sur une ligne continue
   function parserTexteLocalement(texte) {
     const events = [];
-    const regex = /(\d{1,3})\s*['’]\s*([^0-9]{2,90}?)(?=(?:\d{1,3}\s*['’])|$)/g;
+    // Reconnaît "4'", "4’", "4 min", ou "4'" collé au texte
+    const regex = /(\d{1,3})\s*(?:['’]|min)\s*([^0-9]{2,95}?)(?=(?:\d{1,3}\s*(?:['’]|min))|$)/gi;
     let match;
 
     while ((match = regex.exec(texte)) !== null) {
@@ -875,10 +931,11 @@
       let type = "Essai", pts = 5;
       if (low.includes("transfo") || low.includes("transformation")) { type = "Transfo"; pts = 2; }
       else if (low.includes("pénalité") || low.includes("penalite")) { type = "Pénalité"; pts = 3; }
+      else if (low.includes("drop")) { type = "Drop"; pts = 3; }
       else if (low.includes("but")) { type = "But"; pts = 1; }
-      else if (low.includes("carton blanc")) { type = "Carton blanc"; pts = 0; }
-      else if (low.includes("carton jaune")) { type = "Carton jaune"; pts = 0; }
-      else if (low.includes("carton rouge")) { type = "Carton rouge"; pts = 0; }
+      else if (low.includes("blanc")) { type = "Carton blanc"; pts = 0; }
+      else if (low.includes("jaune") || low.includes("2 min")) { type = "Carton jaune"; pts = 0; }
+      else if (low.includes("rouge")) { type = "Carton rouge"; pts = 0; }
 
       const isAway = low.includes("visiteur") || low.includes("extérieur") || low.includes("exterieur") ||
         (matchData.away && low.includes(matchData.away.toLowerCase()));
@@ -896,23 +953,21 @@
     return events;
   }
 
-  async function fetchAvecDelai(url, options, delaiMs = 12000) {
-    activeController = new AbortController();
-    const timer = setTimeout(() => activeController.abort(), delaiMs);
-    try {
-      const res = await fetch(url, { ...options, signal: activeController.signal });
-      return await res.json();
-    } finally {
-      clearTimeout(timer);
+  function analyserTexteColle() {
+    const raw = document.getElementById("rawPasteInput").value.trim();
+    if (!raw) return alert("Collez d'abord le texte contenant les actions.");
+    const parsedEvents = parserTexteLocalement(raw);
+    if (!parsedEvents.length) {
+      return alert("Aucune minute reconnue (utilisez le format 4' Essai Nom ou 4 min Essai Nom).");
     }
+    matchData.events = reconstruireEvenements(parsedEvents);
+    toutActualiser();
+    document.getElementById("pasteBox").style.display = "none";
   }
 
   async function analyserPDF() {
     const fileInput = document.getElementById("pdfInput");
     if (!fileInput.files.length) return alert("Veuillez sélectionner un fichier PDF contenant les actions.");
-
-    const apiKey = document.getElementById("apiKeyInput").value.trim();
-    if (apiKey) localStorage.setItem("gemini_api_key_filia", apiKey);
 
     cancelledByUser = false;
     const loader = document.getElementById("loader");
@@ -924,117 +979,30 @@
 
     try {
       const file = fileInput.files[0];
-      loaderText.textContent = "⏳ Lecture du contenu du PDF...";
-      let textePDF = "";
-      try {
-        textePDF = await extraireTextePDF(file);
-      } catch (_) {
-        textePDF = "";
-      }
+      loaderText.textContent = "⏳ Extraction locale du PDF...";
+      const texteExtrait = await extraireTexteOuOCR(file, loaderText);
 
       if (cancelledByUser) return;
-
-      if (apiKey) {
-        const prompt = `Extrais toutes les actions de ce document sportif (domicile = "home", extérieur/visiteur = "away").
-        Renvoie UNIQUEMENT un objet JSON valide sans balises markdown :
-        {
-          "sport": "rugby",
-          "duration": 80,
-          "competition": "Compétition et date si visibles, sinon Match officiel",
-          "home": "Nom équipe domicile",
-          "away": "Nom équipe extérieure",
-          "halftimeScore": "Score mi-temps ex: 21 - 14",
-          "events": [
-            {"min": 4, "team": "home", "type": "Essai", "player": "Nom Joueur", "pts": 5},
-            {"min": 40, "team": "divider", "label": "MI-TEMPS : 21 - 14"}
-          ]
-        }
-        Libellés courts pour "type" : Essai, Transfo, Pénalité, Drop, But, Carton blanc, Carton jaune, Carton rouge.
-        Barème pts : Rugby (Essai=5, Transfo=2, Pénalité=3, Drop=3, Cartons=0) ; Football/Handball (But=1, Cartons=0).`;
-
-        const base64 = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result.split(",")[1]);
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
-
-        const parts = [{ text: prompt }];
-        if (textePDF && textePDF.length > 40) {
-          parts.push({ text: "Texte extrait du PDF :\n" + textePDF.slice(0, 12000) });
-        } else {
-          parts.push({ inline_data: { mime_type: "application/pdf", data: base64 } });
-        }
-
-        const modeles = ["gemini-3.8-flash", "gemini-flash-latest"];
-        let data = null;
-        let derniereErreur = "";
-
-        for (const modele of modeles) {
-          if (cancelledByUser) break;
-          for (let essai = 1; essai <= 2; essai++) {
-            if (cancelledByUser) break;
-            loaderText.textContent = `⏳ Structuration avec ${modele} (essai ${essai}/2, max 12s)...`;
-            try {
-              const jsonRes = await fetchAvecDelai(
-                `https://generativelanguage.googleapis.com/v1beta/models/${modele}:generateContent?key=${apiKey}`,
-                {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ contents: [{ parts }] })
-                },
-                12000
-              );
-              if (!jsonRes.error && jsonRes.candidates?.[0]?.content?.parts?.[0]?.text) {
-                data = jsonRes;
-                break;
-              }
-              derniereErreur = jsonRes.error?.message || "Réponse incomplète.";
-            } catch (err) {
-              derniereErreur = err.name === "AbortError" ? "Délai dépassé (12s)." : err.message;
-            }
-            if (essai < 2 && !cancelledByUser) {
-              await new Promise(r => setTimeout(r, 1000));
-            }
-          }
-          if (data) break;
-        }
-
-        if (cancelledByUser) return;
-        if (data) {
-          let rawText = data.candidates[0].content.parts[0].text.trim();
-          rawText = rawText.replace(/^```json/i, "").replace(/```$/i, "").trim();
-          matchData = JSON.parse(rawText);
-          document.getElementById("sportSelect").value = matchData.sport || "rugby";
-          toutActualiser();
-          return;
-        } else if (textePDF) {
-          const parsedEvents = parserTexteLocalement(textePDF);
-          if (parsedEvents.length) {
-            matchData.events = reconstruireEvenements(parsedEvents);
-            toutActualiser();
-            alert("API indisponible : extraction locale effectuée (" + parsedEvents.length + " action(s) détectée(s)).");
-            return;
-          }
-        }
-        throw new Error(derniereErreur || "Impossible d'analyser ce PDF.");
-      } else {
-        if (!textePDF) throw new Error("Aucun texte détecté dans ce PDF. Ajoutez une clé API Gemini pour lire un PDF scanné.");
-        const parsedEvents = parserTexteLocalement(textePDF);
-        if (!parsedEvents.length) {
-          throw new Error("Aucune action horodatée (ex: 4', 30') détectée dans le texte du PDF.");
-        }
-        matchData.events = reconstruireEvenements(parsedEvents);
-        toutActualiser();
+      if (!texteExtrait) {
+        throw new Error("Impossible d'extraire du texte lisible depuis ce PDF.");
       }
+
+      const parsedEvents = parserTexteLocalement(texteExtrait);
+      if (!parsedEvents.length) {
+        document.getElementById("rawPasteInput").value = texteExtrait;
+        document.getElementById("pasteBox").style.display = "block";
+        throw new Error("Texte extrait mais format d'actions inhabituel : le texte brut a été placé dans la zone ci-dessus pour ajustement rapide.");
+      }
+
+      matchData.events = reconstruireEvenements(parsedEvents);
+      toutActualiser();
     } catch (err) {
       if (!cancelledByUser) {
-        alert("Erreur lors de la lecture du PDF : " + err.message);
+        alert(err.message);
       }
     } finally {
       loader.style.display = "none";
-      btnExtractPdf.disabled = false;
-      activeController = null;
+      btnExtract.disabled = false;
     }
   }
 </script>
