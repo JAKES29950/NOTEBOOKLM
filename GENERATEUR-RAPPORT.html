@@ -770,10 +770,12 @@
     }
     if (/\bessai\b/.test(low)) return { type: "Essai", pts: 5, regex: /\(?\s*essai\s*\)?/gi };
     if (/\btransfo(?:rmation)?\b/.test(low)) return { type: "Transfo", pts: 2, regex: /\(?\s*transfo(?:rmation)?\s*\)?/gi };
-    if (/\bp[ée]nalit[ée]\s+manqu[ée]e?\b/.test(low)) {
+    if (/(?:^|[^a-zà-öø-ÿ])p[ée]nalit[ée]\s+manqu[ée]e?(?=$|[^a-zà-öø-ÿ])/i.test(low)) {
       return { type: "Pénalité manquée", pts: 0, regex: /\(?\s*p[ée]nalit[ée]\s+manqu[ée]e?\s*\)?/gi };
     }
-    if (/\bp[ée]nalit[ée]\b/.test(low)) return { type: "Pénalité", pts: 3, regex: /\(?\s*p[ée]nalit[ée]\s*\)?/gi };
+    if (/(?:^|[^a-zà-öø-ÿ])p[ée]nalit[ée](?=$|[^a-zà-öø-ÿ])/i.test(low)) {
+      return { type: "Pénalité", pts: 3, regex: /\(?\s*p[ée]nalit[ée](?:\s+r[ée]ussie)?\s*\)?/gi };
+    }
     if (/\bdrop\b/.test(low)) return { type: "Drop", pts: 3, regex: /\(?\s*drop\s*\)?/gi };
     if (/\bbut\b/.test(low)) return { type: "But", pts: 1, regex: /\(?\s*but\s*\)?/gi };
     if (/\bpanier\b/.test(low)) return { type: "Panier", pts: 2, regex: /\(?\s*panier\s*\)?/gi };
