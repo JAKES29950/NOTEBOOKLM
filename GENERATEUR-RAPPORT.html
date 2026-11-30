@@ -323,7 +323,7 @@
     }
 
     .sinbin-track-wrap { margin-top: 8px; }
-    .sinbin-label { font-size: 0.85rem; font-weight: 700; margin-bottom: 5px; display: flex; justify-content: space-between; }
+    .sinbin-label { font-size: 0.85rem; font-weight: 700; margin-bottom: 5px; display: flex; justify-content: space-between; gap: 8px; }
     .sinbin-track {
       position: relative;
       height: 30px;
@@ -362,6 +362,11 @@
       justify-content: space-between;
       font-size: 0.76rem;
       font-weight: 700;
+      color: #94a3b8;
+    }
+    .discipline-note {
+      margin-top: 6px;
+      font-size: 0.76rem;
       color: #94a3b8;
     }
 
@@ -545,6 +550,7 @@
           <div class="sinbin-scale" id="sbScale">
             <span>0'</span><span>20'</span><span>40' (Pause)</span><span>60'</span><span>80'</span>
           </div>
+          <div class="discipline-note" id="disciplineLegend"></div>
         </div>
       </div>
 
@@ -569,13 +575,45 @@
 
 <script>
   const SPORT_CONFIG = {
-    rugby: { duration: 80, iconHtml: "🏉" },
-    football: { duration: 90, iconHtml: "⚽" },
-    handball: { duration: 60, iconHtml: "🤾" },
-    basket: { duration: 40, iconHtml: "🏀" },
+    rugby: {
+      duration: 80,
+      iconHtml: "🏉",
+      tempMinutes: 10,
+      yellowStaysOnPitch: false,
+      whiteExclusionMinutes: 10,
+      legend: "Rugby : Carton jaune = 10 min d'exclusion temporaire • Carton rouge = expulsion."
+    },
+    football: {
+      duration: 90,
+      iconHtml: "⚽",
+      tempMinutes: 0,
+      yellowStaysOnPitch: true,
+      whiteExclusionMinutes: 10,
+      legend: "Football : Carton jaune = reste sur le terrain • Carton blanc = exclusion 10 min • Carton rouge = expulsion."
+    },
+    handball: {
+      duration: 60,
+      iconHtml: "🤾",
+      tempMinutes: 2,
+      yellowStaysOnPitch: false,
+      whiteExclusionMinutes: 2,
+      legend: "Handball : Avertissement / 2 min = exclusion temporaire • Carton rouge = expulsion."
+    },
+    basket: {
+      duration: 40,
+      iconHtml: "🏀",
+      tempMinutes: 0,
+      yellowStaysOnPitch: true,
+      whiteExclusionMinutes: 0,
+      legend: "Basket : Faute / carton jaune = reste sur le terrain • Carton rouge = expulsion."
+    },
     rinkhockey: {
       duration: 50,
-      iconHtml: `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><ellipse cx="12" cy="14" rx="9" ry="5.5" fill="#0f172a" stroke="#f8fafc" stroke-width="1.8"/><ellipse cx="12" cy="10.5" rx="9" ry="5.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/></svg>`
+      iconHtml: `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><ellipse cx="12" cy="14" rx="9" ry="5.5" fill="#0f172a" stroke="#f8fafc" stroke-width="1.8"/><ellipse cx="12" cy="10.5" rx="9" ry="5.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/></svg>`,
+      tempMinutes: 2,
+      yellowStaysOnPitch: false,
+      whiteExclusionMinutes: 2,
+      legend: "Rink Hockey : Carton jaune / blanc = exclusion temporaire (2') • Carton rouge = expulsion."
     }
   };
 
@@ -596,8 +634,12 @@
     toutActualiser();
   };
 
+  function getSportCfg() {
+    return SPORT_CONFIG[matchData.sport] || SPORT_CONFIG.rugby;
+  }
+
   function mettreAJourIconeSport() {
-    const cfg = SPORT_CONFIG[matchData.sport] || SPORT_CONFIG.rugby;
+    const cfg = getSportCfg();
     document.getElementById("sportIconBadge").innerHTML = cfg.iconHtml;
   }
 
@@ -611,9 +653,8 @@
 
   function changerSport() {
     const sport = document.getElementById("sportSelect").value;
-    const cfg = SPORT_CONFIG[sport] || SPORT_CONFIG.rugby;
     matchData.sport = sport;
-    matchData.duration = cfg.duration;
+    matchData.duration = getSportCfg().duration;
     mettreAJourIconeSport();
     ajusterPointsParDefaut();
     toutActualiser();
@@ -1038,10 +1079,11 @@
 
   function dessinerCartons() {
     const dur = matchData.duration;
-    const tempDur = matchData.sport === "handball" ? 2 : 10;
+    const cfg = getSportCfg();
     document.getElementById("sbHomeLabel").textContent = matchData.home;
     document.getElementById("sbAwayLabel").textContent = matchData.away;
-    document.getElementById("sbScale").innerHTML = `<span>0'</span><span>${dur/4}'</span><span>${dur/2}' (Pause)</span><span>${(dur*3)/4}'</span><span>${dur}'</span>`;
+    document.getElementById("sbScale").innerHTML = `<span>0'</span><span>${Math.round(dur/4)}'</span><span>${Math.round(dur/2)}' (Pause)</span><span>${Math.round((dur*3)/4)}'</span><span>${dur}'</span>`;
+    document.getElementById("disciplineLegend").textContent = cfg.legend;
 
     ["home", "away"].forEach(side => {
       const track = document.getElementById(side === "home" ? "sbHomeTrack" : "sbAwayTrack");
@@ -1049,24 +1091,55 @@
       track.innerHTML = `<div class="sinbin-halfline"></div>`;
 
       const cards = matchData.events.filter(e => e.team === side && (e.type.toLowerCase().includes("carton") || e.type.toLowerCase().includes("2 min")));
-      let tempMin = 0;
+      let infMin = 0;
+      let expulsions = 0;
+      let yellowStaysCount = 0;
 
       cards.forEach(c => {
         const t = c.type.toLowerCase();
         const isRed = t.includes("rouge");
-        const span = isRed ? (dur - c.min) : Math.min(tempDur, dur - c.min);
-        if (!isRed) tempMin += span;
+        const isWhite = t.includes("blanc");
+        const isYellow = t.includes("jaune") || t.includes("2 min");
 
-        const leftPct = (c.min / dur) * 100;
-        const widthPct = Math.max((span / dur) * 100, 4);
-        let cls = "sb-jaune";
-        if (t.includes("blanc")) cls = "sb-blanc";
-        if (isRed) cls = "sb-rouge";
-
-        track.innerHTML += `<div class="sinbin-block ${cls}" style="left:${leftPct}%; width:${widthPct}%" title="${c.type} à la ${c.min}'">${c.min}'</div>`;
+        if (isRed) {
+          expulsions += 1;
+          const span = Math.max(dur - c.min, 1);
+          infMin += span;
+          const leftPct = (c.min / dur) * 100;
+          const widthPct = Math.max((span / dur) * 100, 4);
+          track.innerHTML += `<div class="sinbin-block sb-rouge" style="left:${leftPct}%; width:${widthPct}%" title="Expulsion (Carton rouge) à la ${c.min}'">Exp. ${c.min}'</div>`;
+        } else if (isWhite) {
+          const exMin = cfg.whiteExclusionMinutes > 0 ? cfg.whiteExclusionMinutes : cfg.tempMinutes;
+          if (exMin > 0) {
+            const span = Math.min(exMin, dur - c.min);
+            infMin += span;
+            const leftPct = (c.min / dur) * 100;
+            const widthPct = Math.max((span / dur) * 100, 4);
+            track.innerHTML += `<div class="sinbin-block sb-blanc" style="left:${leftPct}%; width:${widthPct}%" title="Exclusion ${exMin}' (Carton blanc) à la ${c.min}'">${c.min}' (${exMin}')</div>`;
+          }
+        } else if (isYellow) {
+          if (cfg.yellowStaysOnPitch) {
+            yellowStaysCount += 1;
+          } else {
+            const exMin = cfg.tempMinutes > 0 ? cfg.tempMinutes : 10;
+            const span = Math.min(exMin, dur - c.min);
+            infMin += span;
+            const leftPct = (c.min / dur) * 100;
+            const widthPct = Math.max((span / dur) * 100, 4);
+            track.innerHTML += `<div class="sinbin-block sb-jaune" style="left:${leftPct}%; width:${widthPct}%" title="Carton jaune (${exMin}') à la ${c.min}'">${c.min}'</div>`;
+          }
+        }
       });
 
-      summary.textContent = cards.length ? `${cards.length} carton(s) • ${tempMin} min en infériorité` : "Aucune sanction";
+      if (!cards.length) {
+        summary.textContent = "Aucune sanction";
+      } else {
+        const parts = [];
+        if (expulsions > 0) parts.push(`${expulsions} expulsion(s)`);
+        if (infMin > 0) parts.push(`${infMin} min d'infériorité`);
+        if (yellowStaysCount > 0) parts.push(`${yellowStaysCount} jaune (reste sur le terrain)`);
+        summary.textContent = parts.length ? parts.join(" • ") : `${cards.length} carton(s)`;
+      }
     });
   }
 
