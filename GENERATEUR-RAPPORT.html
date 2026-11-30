@@ -38,7 +38,6 @@
     }
     .container { max-width: 1180px; margin: 0 auto; }
 
-    /* Relief 3D type Pixar généralisé */
     .pixar-card {
       background: var(--card);
       border-radius: 24px;
@@ -115,8 +114,6 @@
       background-color: #111b33;
       color: #ffffff;
     }
-    input[type="number"] { width: 68px; }
-    input[type="text"].player-input { width: 140px; }
 
     .btn {
       border: 1.5px solid rgba(255, 255, 255, 0.45);
@@ -477,7 +474,6 @@
       padding: 7px;
     }
 
-    /* Badges 3D haute saturation : vert lime, bleu électrique, orange vif, rose fluo, jaune néon */
     .badge {
       display: inline-block;
       padding: 2px 9px;
@@ -540,34 +536,6 @@
         <input type="file" id="jsonImport" accept=".json" style="display:none" onchange="importerJSON(event)">
         <button class="btn btn-warning" onclick="exporterPNG()">📸 PNG 3D</button>
       </div>
-    </div>
-
-    <div class="tool-row" style="border-top: 1.5px solid rgba(255,255,255,0.12); padding-top: 10px;">
-      <div class="tool-group">
-        <select id="newTeam">
-          <option value="home">Domicile (Col. A)</option>
-          <option value="away">Visiteur (Col. B)</option>
-        </select>
-        <input type="number" id="newMin" min="1" max="120" value="45" title="Minute">
-        <input type="text" id="newPlayer" class="player-input" placeholder="Auteur / détail">
-        <select id="newType" onchange="ajusterPointsParDefaut()">
-          <option value="Essai">Essai (+5)</option>
-          <option value="Transfo">Transfo (+2)</option>
-          <option value="Pénalité">Pénalité (+3)</option>
-          <option value="Drop">Drop (+3)</option>
-          <option value="But">But (+1)</option>
-          <option value="But sur corner">But sur corner (+1)</option>
-          <option value="Panier">Panier (+2)</option>
-          <option value="Tir cadré">Tir cadré (0)</option>
-          <option value="Carton blanc">Carton blanc (0)</option>
-          <option value="Carton jaune">Carton jaune (0)</option>
-          <option value="Carton rouge">Carton rouge (0)</option>
-          <option value="Remplacement">Remplacement (0)</option>
-        </select>
-        <input type="number" id="newPts" min="0" max="20" value="5" title="Points">
-        <button class="btn btn-success" onclick="ajouterAction()">➕ Ajouter</button>
-      </div>
-      <span style="font-size:0.78rem; color:#cbd5e1;">Format cellule : <em>Minutage + Type + Auteur</em> (ex. <strong>2' Essai S. MERCKX</strong>)</span>
     </div>
   </div>
 
@@ -710,7 +678,6 @@
     }
   };
 
-  // Plugin Chart.js pour ajouter un léger relief 3D / lueur sur les courbes et barres
   const pixar3DPlugin = {
     id: "pixar3DPlugin",
     beforeDatasetsDraw(chart) {
@@ -768,18 +735,7 @@
     matchData.sport = sport;
     matchData.duration = getSportCfg().duration;
     mettreAJourIconeSport();
-    ajusterPointsParDefaut();
     toutActualiser();
-  }
-
-  function ajusterPointsParDefaut() {
-    const type = document.getElementById("newType").value;
-    const ptsInput = document.getElementById("newPts");
-    if (type === "Essai") ptsInput.value = 5;
-    else if (type === "Transfo" || type === "Panier") ptsInput.value = 2;
-    else if (type === "Pénalité" || type === "Drop") ptsInput.value = 3;
-    else if (type === "But" || type === "But sur corner") ptsInput.value = 1;
-    else ptsInput.value = 0;
   }
 
   function reconstruireEvenements(eventsBruts) {
@@ -793,21 +749,6 @@
     const secondHalf = sorted.filter(e => e.min > halfMin);
     const divider = { min: halfMin, team: "divider", label: `MI-TEMPS : ${matchData.halftimeScore}` };
     return [...firstHalf, divider, ...secondHalf];
-  }
-
-  function ajouterAction() {
-    const team = document.getElementById("newTeam").value;
-    const min = parseInt(document.getElementById("newMin").value, 10) || 1;
-    const player = document.getElementById("newPlayer").value.trim();
-    const type = document.getElementById("newType").value;
-    const pts = parseInt(document.getElementById("newPts").value, 10) || 0;
-
-    const existing = matchData.events.filter(e => e.team !== "divider");
-    existing.push({ min, team, type, player, pts });
-    matchData.events = reconstruireEvenements(existing);
-
-    document.getElementById("newPlayer").value = "";
-    toutActualiser();
   }
 
   function detecterTypeDepuisCellule(texte) {
@@ -988,10 +929,6 @@
       g.addColorStop(0, "#ff7ac2");
       g.addColorStop(0.5, "#ff1e8a");
       g.addColorStop(1, "#a80050");
-    } else if (type === "neonYellow") {
-      g.addColorStop(0, "#fff780");
-      g.addColorStop(0.5, "#ffe600");
-      g.addColorStop(1, "#d99b00");
     } else {
       g.addColorStop(0, "#b8ff66");
       g.addColorStop(0.5, "#76ff03");
