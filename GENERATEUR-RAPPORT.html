@@ -24,7 +24,7 @@
       --electric-blue: #00e5ff;
       --vivid-orange: #ff6d00;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Segoe UI', 'Nunito', system-ui, -apple-system, sans-serif;
       background:
@@ -708,6 +708,15 @@
   let actionTypeChartInstance = null;
   let density15ChartInstance = null;
 
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
   window.onload = () => {
     mettreAJourIconeSport();
     toutActualiser();
@@ -761,6 +770,9 @@
     }
     if (/\bessai\b/.test(low)) return { type: "Essai", pts: 5, regex: /\(?\s*essai\s*\)?/gi };
     if (/\btransfo(?:rmation)?\b/.test(low)) return { type: "Transfo", pts: 2, regex: /\(?\s*transfo(?:rmation)?\s*\)?/gi };
+    if (/\bp[ée]nalit[ée]\s+manqu[ée]e?\b/.test(low)) {
+      return { type: "Pénalité manquée", pts: 0, regex: /\(?\s*p[ée]nalit[ée]\s+manqu[ée]e?\s*\)?/gi };
+    }
     if (/\bp[ée]nalit[ée]\b/.test(low)) return { type: "Pénalité", pts: 3, regex: /\(?\s*p[ée]nalit[ée]\s*\)?/gi };
     if (/\bdrop\b/.test(low)) return { type: "Drop", pts: 3, regex: /\(?\s*drop\s*\)?/gi };
     if (/\bbut\b/.test(low)) return { type: "But", pts: 1, regex: /\(?\s*but\s*\)?/gi };
@@ -784,7 +796,7 @@
       const mMin = ligne.match(/(?:^|[^\d])(\d{1,3})\s*['’°]?(?=\s|$|[^\d])/);
       const min = mMin ? parseInt(mMin[1], 10) : null;
       const act = detecterTypeDepuisCellule(ligne);
-      if (!min || !act) return;
+      if (min === null || Number.isNaN(min) || !act) return;
 
       let auteur = ligne
         .replace(/(?:^|[^\d])\d{1,3}\s*['’°]?(?=\s|$|[^\d])/, " ")
@@ -1087,13 +1099,13 @@
         const rowClass = evs.length > 4 ? (idx % 2 === 0 ? "alt-row" : "low-row") : "";
         const shortLabel = `${ev.min}' ${ev.type}${ev.player ? " • " + ev.player : ""}`;
         const titleFull = `${ev.min}' — ${ev.type}${ev.player ? " (" + ev.player + ")" : ""}`;
-        return `<span class="tl-pin badge ${getBadgeClass(ev.type)} ${rowClass}" style="left:${pct}%" title="${titleFull}">${shortLabel}</span>`;
+        return `<span class="tl-pin badge ${getBadgeClass(ev.type)} ${rowClass}" style="left:${pct}%" title="${escapeHtml(titleFull)}">${escapeHtml(shortLabel)}</span>`;
       }).join("");
 
       html += `
         <div class="timeline-side-row">
           <div class="timeline-side-header">
-            <span class="${side.clsName}">${side.label}</span>
+            <span class="${side.clsName}">${escapeHtml(side.label)}</span>
             <span style="color:#ffe600; font-size:0.78rem;">${evs.length} action(s) clé(s)</span>
           </div>
           <div class="timeline-axis">
@@ -1123,7 +1135,7 @@
 
     const formatEvent = (ev) => {
       const badge = getBadgeClass(ev.type);
-      return `${ev.player ? `<strong>${ev.player}</strong> ` : ""}<span class="badge ${badge}">${ev.type}</span>`;
+      return `${ev.player ? `<strong>${escapeHtml(ev.player)}</strong> ` : ""}<span class="badge ${badge}">${escapeHtml(ev.type)}</span>`;
     };
 
     const grouped = [];
@@ -1148,12 +1160,12 @@
 
     grouped.forEach(row => {
       if (row.isDivider) {
-        tbody.innerHTML += `<tr class="row-halftime"><td colspan="3">${row.label}</td></tr>`;
+        tbody.innerHTML += `<tr class="row-halftime"><td colspan="3">${escapeHtml(row.label)}</td></tr>`;
       } else {
         tbody.innerHTML += `
           <tr>
             <td class="td-home">${row.home.join("<br>")}</td>
-            <td class="td-min"><span class="min-pill">${row.min}'</span></td>
+            <td class="td-min"><span class="min-pill">${escapeHtml(row.min)}'</span></td>
             <td class="td-away">${row.away.join("<br>")}</td>
           </tr>
         `;
@@ -1175,7 +1187,7 @@
       const tot = h + a || 1;
       container.innerHTML += `
         <div class="stat-row">
-          <div class="stat-labels"><span style="color:#00e5ff;">${h}</span><span style="color:#ffe600;">${type}</span><span style="color:#ff6d00;">${a}</span></div>
+          <div class="stat-labels"><span style="color:#00e5ff;">${h}</span><span style="color:#ffe600;">${escapeHtml(type)}</span><span style="color:#ff6d00;">${a}</span></div>
           <div class="stat-bar-bg">
             <div class="bar-h" style="width:${(h / tot) * 100}%"></div>
             <div class="bar-a" style="width:${(a / tot) * 100}%"></div>
@@ -1313,7 +1325,7 @@
           infMin += span;
           const leftPct = (c.min / dur) * 100;
           const widthPct = Math.max((span / dur) * 100, 4);
-          track.innerHTML += `<div class="sinbin-block sb-rouge" style="left:${leftPct}%; width:${widthPct}%" title="Expulsion (Carton rouge) à la ${c.min}'">Exp. ${c.min}'</div>`;
+          track.innerHTML += `<div class="sinbin-block sb-rouge" style="left:${leftPct}%; width:${widthPct}%" title="Expulsion (Carton rouge) à la ${escapeHtml(c.min)}'">Exp. ${escapeHtml(c.min)}'</div>`;
         } else if (isWhite) {
           const exMin = cfg.whiteExclusionMinutes > 0 ? cfg.whiteExclusionMinutes : cfg.tempMinutes;
           if (exMin > 0) {
@@ -1321,7 +1333,7 @@
             infMin += span;
             const leftPct = (c.min / dur) * 100;
             const widthPct = Math.max((span / dur) * 100, 4);
-            track.innerHTML += `<div class="sinbin-block sb-blanc" style="left:${leftPct}%; width:${widthPct}%" title="Exclusion ${exMin}' (Carton blanc) à la ${c.min}'">${c.min}' (${exMin}')</div>`;
+            track.innerHTML += `<div class="sinbin-block sb-blanc" style="left:${leftPct}%; width:${widthPct}%" title="Exclusion ${exMin}' (Carton blanc) à la ${escapeHtml(c.min)}'">${escapeHtml(c.min)}' (${exMin}')</div>`;
           }
         } else if (isYellow) {
           if (cfg.yellowStaysOnPitch) {
@@ -1332,7 +1344,7 @@
             infMin += span;
             const leftPct = (c.min / dur) * 100;
             const widthPct = Math.max((span / dur) * 100, 4);
-            track.innerHTML += `<div class="sinbin-block sb-jaune" style="left:${leftPct}%; width:${widthPct}%" title="Carton jaune (${exMin}') à la ${c.min}'">${c.min}'</div>`;
+            track.innerHTML += `<div class="sinbin-block sb-jaune" style="left:${leftPct}%; width:${widthPct}%" title="Carton jaune (${exMin}') à la ${escapeHtml(c.min)}'">${escapeHtml(c.min)}'</div>`;
           }
         }
       });
@@ -1353,25 +1365,40 @@
     const tone = document.getElementById("toneSelect").value;
     const hTotal = matchData.events.filter(e => e.team === "home").reduce((s, e) => s + (e.pts || 0), 0);
     const aTotal = matchData.events.filter(e => e.team === "away").reduce((s, e) => s + (e.pts || 0), 0);
-    const hScores = matchData.events.filter(e => e.team === "home" && e.pts >= 1).map(e => `${e.player ? e.player + " " : ""}(${e.min}')`).join(", ");
-    const aScores = matchData.events.filter(e => e.team === "away" && e.pts >= 1).map(e => `${e.player ? e.player + " " : ""}(${e.min}')`).join(", ");
+    const formatScorers = (side) => matchData.events
+      .filter(e => e.team === side && e.pts >= 1)
+      .map(e => `${e.type.toLowerCase()}${e.player ? " " + e.player : ""} (${e.min}')`)
+      .join(", ");
+    const hScores = formatScorers("home");
+    const aScores = formatScorers("away");
     const hCards = matchData.events.filter(e => e.team === "home" && e.type.toLowerCase().includes("carton")).length;
     const aCards = matchData.events.filter(e => e.team === "away" && e.type.toLowerCase().includes("carton")).length;
     const winner = hTotal >= aTotal ? matchData.home : matchData.away;
     const out = document.getElementById("articleOutput");
 
+    const sHome = escapeHtml(matchData.home);
+    const sAway = escapeHtml(matchData.away);
+    const sComp = escapeHtml(matchData.competition);
+    const sHalf = escapeHtml(matchData.halftimeScore);
+    const sWinner = escapeHtml(winner);
+    const sHScores = escapeHtml(hScores || "collectif");
+    const sAScores = escapeHtml(aScores || "collectif");
+    const sHScoresAtt = escapeHtml(hScores || "leurs attaquants");
+    const sHScoresReal = escapeHtml(hScores || "leurs réalisateurs");
+    const sAScoresFin = escapeHtml(aScores || "ses finisseurs");
+
     if (tone === "reseaux") {
-      out.innerHTML = `<p>🔥 Score final : ${matchData.home} ${hTotal} - ${aTotal} ${matchData.away} (${matchData.halftimeScore} à la pause) ! Victoire de ${winner} au terme d'une rencontre animée. Côté ${matchData.home} : ${hScores || "collectif"}. Côté ${matchData.away} : ${aScores || "collectif"}. #Sport #Match #Score</p>`;
+      out.innerHTML = `<p>🔥 Score final : ${sHome} ${hTotal} - ${aTotal} ${sAway} (${sHalf} à la pause) ! Victoire de ${sWinner} au terme d'une rencontre animée. Côté ${sHome} : ${sHScores}. Côté ${sAway} : ${sAScores}. #Sport #Match #Score</p>`;
     } else if (tone === "elabore") {
       out.innerHTML = `
-        <p>Dans une opposition particulièrement vivante inscrite au programme de ${matchData.competition}, ${winner} a imposé sa loi sur le score final de ${hTotal} à ${aTotal}. Dès les premières minutes, la dynamique offensive a imprimé un rythme élevé à la rencontre, conduisant les deux camps à la pause sur le score de ${matchData.halftimeScore}. Les joueurs de ${matchData.home} ont su bonifier leurs temps forts grâce à ${hScores || "leurs réalisateurs"}, pendant que ${matchData.away} trouvait des solutions par l'intermédiaire de ${aScores || "ses finisseurs"}.</p>
-        <p>Au retour des vestiaires, l'engagement n'a pas faibli et la discipline est devenue un paramètre déterminant avec ${hCards} carton(s) pour ${matchData.home} et ${aCards} carton(s) pour ${matchData.away}. Chaque séquence clé a pesé dans l'évolution du tableau d'affichage, confirmant la supériorité de ${winner} dans la gestion des moments décisifs jusqu'au coup de sifflet final.</p>
+        <p>Dans une opposition particulièrement vivante inscrite au programme de ${sComp}, ${sWinner} a imposé sa loi sur le score final de ${hTotal} à ${aTotal}. Dès les premières minutes, la dynamique offensive a imprimé un rythme élevé à la rencontre, conduisant les deux camps à la pause sur le score de ${sHalf}. Les joueurs de ${sHome} ont su bonifier leurs temps forts grâce à ${sHScoresReal}, pendant que ${sAway} trouvait des solutions par l'intermédiaire de ${sAScoresFin}.</p>
+        <p>Au retour des vestiaires, l'engagement n'a pas faibli et la discipline est devenue un paramètre déterminant avec ${hCards} carton(s) pour ${sHome} et ${aCards} carton(s) pour ${sAway}. Chaque séquence clé a pesé dans l'évolution du tableau d'affichage, confirmant la supériorité de ${sWinner} dans la gestion des moments décisifs jusqu'au coup de sifflet final.</p>
         <p>Sur l'ensemble de la partie, la variété des actions offensives et l'intensité des duels ont offert une lecture claire de la rencontre, illustrée par l'écart final de ${Math.abs(hTotal - aTotal)} points entre deux formations qui n'ont rien lâché.</p>
       `;
     } else {
       out.innerHTML = `
-        <p>Au terme d'une rencontre animée et riche en rebondissements, ${winner} a eu le dernier mot sur le score de ${hTotal} à ${aTotal} face à son adversaire du jour. Dès le premier acte, les deux formations se sont livré un duel offensif soutenu, permettant d'atteindre la pause sur la marque de ${matchData.halftimeScore}. Les locaux de ${matchData.home} ont appuyé sur l'accélérateur grâce aux réalisations de ${hScores || "leurs attaquants"}, tandis que ${matchData.away} est resté au contact par l'intermédiaire de ${aScores || "ses finisseurs"}.</p>
-        <p>La seconde période a confirmé l'intensité des débats, rythmée par plusieurs tournants disciplinaires avec ${hCards} sanctions côté ${matchData.home} et ${aCards} côté ${matchData.away}. Loin de fermer le jeu, les deux équipes ont multiplié les initiatives jusqu'au coup de sifflet final, offrant au public un spectacle complet où la lucidité dans les moments clés a permis de sceller l'issue de la rencontre.</p>
+        <p>Au terme d'une rencontre animée et riche en rebondissements, ${sWinner} a eu le dernier mot sur le score de ${hTotal} à ${aTotal} face à son adversaire du jour. Dès le premier acte, les deux formations se sont livré un duel offensif soutenu, permettant d'atteindre la pause sur la marque de ${sHalf}. Les locaux de ${sHome} ont appuyé sur l'accélérateur grâce aux réalisations de ${sHScoresAtt}, tandis que ${sAway} est resté au contact par l'intermédiaire de ${sAScoresFin}.</p>
+        <p>La seconde période a confirmé l'intensité des débats, rythmée par plusieurs tournants disciplinaires avec ${hCards} sanctions côté ${sHome} et ${aCards} côté ${sAway}. Loin de fermer le jeu, les deux équipes ont multiplié les initiatives jusqu'au coup de sifflet final, offrant au public un spectacle complet où la lucidité dans les moments clés a permis de sceller l'issue de la rencontre.</p>
       `;
     }
   }
@@ -1407,12 +1434,40 @@
     const reader = new FileReader();
     reader.onload = (e) => {
       try {
-        matchData = JSON.parse(e.target.result);
-        document.getElementById("sportSelect").value = matchData.sport || "rugby";
+        const parsed = JSON.parse(e.target.result);
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          throw new Error("Structure JSON invalide.");
+        }
+        const safeSport = Object.prototype.hasOwnProperty.call(SPORT_CONFIG, parsed.sport) ? parsed.sport : "rugby";
+        const safeDuration = Number.isFinite(Number(parsed.duration)) && Number(parsed.duration) > 0
+          ? Number(parsed.duration)
+          : SPORT_CONFIG[safeSport].duration;
+        const safeEvents = Array.isArray(parsed.events)
+          ? parsed.events.filter(ev => ev && typeof ev === "object" && Number.isFinite(Number(ev.min)))
+          : [];
+
+        matchData = {
+          sport: safeSport,
+          duration: safeDuration,
+          competition: typeof parsed.competition === "string" && parsed.competition.trim() ? parsed.competition.trim() : matchData.competition,
+          home: typeof parsed.home === "string" && parsed.home.trim() ? parsed.home.trim() : "Équipe Domicile",
+          away: typeof parsed.away === "string" && parsed.away.trim() ? parsed.away.trim() : "Équipe Visiteur",
+          halftimeScore: typeof parsed.halftimeScore === "string" ? parsed.halftimeScore : "0 - 0",
+          events: safeEvents.map(ev => ({
+            ...ev,
+            min: Number(ev.min),
+            pts: Number.isFinite(Number(ev.pts)) ? Number(ev.pts) : 0,
+            type: typeof ev.type === "string" ? ev.type : "",
+            player: typeof ev.player === "string" ? ev.player : ""
+          }))
+        };
+        document.getElementById("sportSelect").value = matchData.sport;
         mettreAJourIconeSport();
         toutActualiser();
       } catch (err) {
         alert("Fichier JSON invalide.");
+      } finally {
+        event.target.value = "";
       }
     };
     reader.readAsText(file);
