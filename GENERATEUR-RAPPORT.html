@@ -57,7 +57,7 @@
     }
     .tool-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-    input[type="text"], input[type="number"], select, input[type="file"], textarea {
+    input[type="text"], input[type="number"], select, textarea {
       background: linear-gradient(180deg, #0d1424 0%, #162138 100%);
       color: var(--text);
       border: 1px solid rgba(255, 255, 255, 0.18);
@@ -126,13 +126,14 @@
     .competition {
       display: inline-block;
       background: rgba(15, 23, 42, 0.65);
-      padding: 5px 16px;
+      padding: 6px 18px;
       border-radius: 20px;
-      font-size: 0.82rem;
-      font-weight: 700;
+      font-size: 0.86rem;
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 1.3px;
-      color: #cbd5e1;
+      letter-spacing: 1.2px;
+      color: #e2e8f0;
+      border: 1px solid rgba(125, 211, 252, 0.25);
       box-shadow: inset 0 2px 4px rgba(0,0,0,0.45), 0 1px 0 rgba(255,255,255,0.12);
       margin-bottom: 12px;
       cursor: pointer;
@@ -163,6 +164,9 @@
       display: grid;
       grid-template-columns: 1.05fr 0.95fr;
       gap: 20px;
+      margin-bottom: 20px;
+    }
+    .grid-timeline {
       margin-bottom: 20px;
     }
     .grid-bottom {
@@ -196,6 +200,13 @@
       font-size: 0.96rem;
     }
 
+    .chart-wrap {
+      background: rgba(9, 14, 26, 0.55);
+      border-radius: 16px;
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
     .stat-row { margin-bottom: 13px; }
     .stat-labels { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 5px; font-weight: 700; }
     .stat-bar-bg {
@@ -217,6 +228,71 @@
       border-radius: 0 8px 8px 0;
       box-shadow: inset 0 2px 2px rgba(255,255,255,0.6);
       transition: width 0.5s ease;
+    }
+
+    /* Timeline pleine largeur des actions principales */
+    .timeline-board {
+      position: relative;
+      background: rgba(9, 14, 26, 0.68);
+      border-radius: 16px;
+      padding: 16px 18px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: inset 0 3px 8px rgba(0,0,0,0.55);
+    }
+    .timeline-side-row {
+      margin-bottom: 14px;
+    }
+    .timeline-side-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .timeline-axis {
+      position: relative;
+      height: 44px;
+      background: linear-gradient(90deg, rgba(56,189,248,0.08) 0%, rgba(148,163,184,0.06) 50%, rgba(251,146,60,0.08) 100%);
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.12);
+      overflow: visible;
+    }
+    .timeline-mid-marker {
+      position: absolute;
+      left: 50%;
+      top: -4px;
+      bottom: -4px;
+      width: 2px;
+      background: rgba(125, 211, 252, 0.45);
+      z-index: 1;
+    }
+    .tl-pin {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 3;
+      padding: 3px 7px;
+      border-radius: 9px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 3px 7px rgba(0,0,0,0.5), inset 0 1px 1px rgba(255,255,255,0.7);
+      cursor: default;
+    }
+    .tl-pin.alt-row {
+      top: 22%;
+    }
+    .tl-pin.low-row {
+      top: 78%;
+    }
+    .timeline-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #94a3b8;
+      margin-top: 6px;
     }
 
     .sinbin-track-wrap { margin-top: 8px; }
@@ -324,7 +400,7 @@
       margin: 1px 0;
     }
     .b-essai, .b-but { background: linear-gradient(180deg, #86efac, #16a34a); color: #04210f; }
-    .b-transfo, .b-penalite { background: linear-gradient(180deg, #bae6fd, #0284c7); color: #041e30; }
+    .b-transfo, .b-penalite, .b-drop { background: linear-gradient(180deg, #bae6fd, #0284c7); color: #041e30; }
     .b-blanc { background: linear-gradient(180deg, #ffffff, #cbd5e1); color: #0f172a; }
     .b-jaune { background: linear-gradient(180deg, #fef08a, #eab308); color: #261900; }
     .b-rouge { background: linear-gradient(180deg, #fca5a5, #dc2626); color: #ffffff; }
@@ -342,8 +418,8 @@
           <option value="football">⚽ Football (90')</option>
           <option value="handball">🤾 Handball (60')</option>
         </select>
-        <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" onchange="importerExcel(event)" title="Importer le tableau Excel à 2 colonnes">
-        <button class="btn btn-primary" onclick="document.getElementById('excelInput').click()">📊 Importer Excel (2 col.)</button>
+        <input type="file" id="excelFilePicker" accept=".xlsx,.xls,.csv" style="display:none" onchange="importerExcel(event)">
+        <button class="btn btn-primary" onclick="document.getElementById('excelFilePicker').click()">📊 Importer Excel (2 col.)</button>
         <button class="btn btn-secondary" onclick="telechargerModeleExcel()">📥 Modèle Excel</button>
       </div>
       <div class="tool-group">
@@ -398,8 +474,8 @@
           <div style="display:flex; gap:8px; align-items:center;">
             <select id="toneSelect" onchange="genererArticle()">
               <option value="newsouest">Style NewsOuest</option>
-              <option value="breve">Brève Réseaux</option>
-              <option value="tactique">Focus Discipline</option>
+              <option value="reseaux">Réseaux sociaux</option>
+              <option value="elabore">Article élaboré</option>
             </select>
             <button class="btn btn-success" onclick="copierArticle()">📋 Copier</button>
           </div>
@@ -409,8 +485,17 @@
 
       <div class="card pixar-card">
         <h2>📈 Courbe du score & Bilan chiffré</h2>
-        <canvas id="scoreChart" height="165"></canvas>
+        <div class="chart-wrap">
+          <canvas id="scoreChart" height="190"></canvas>
+        </div>
         <div id="statsBars" style="margin-top: 18px;"></div>
+      </div>
+    </div>
+
+    <div class="grid-timeline">
+      <div class="card pixar-card">
+        <h2>🚩 Timeline des actions principales (Buts, Essais, Transformations, Cartons)</h2>
+        <div class="timeline-board" id="mainTimelineBoard"></div>
       </div>
     </div>
 
@@ -539,7 +624,6 @@
     const brut = String(cellValue).trim();
     if (!brut) return [];
 
-    // Permet plusieurs actions dans une même cellule séparées par saut de ligne ou point-virgule
     const sousLignes = brut.split(/\r?\n|;/).map(s => s.trim()).filter(Boolean);
     const resultats = [];
 
@@ -568,11 +652,22 @@
     return resultats;
   }
 
+  function formaterTitreDepuisNomFichier(nomFichier) {
+    const base = (nomFichier || "")
+      .replace(/\.(xlsx|xls|csv)$/i, "")
+      .replace(/[_-]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    return base || matchData.competition;
+  }
+
   function importerExcel(event) {
     const file = event.target.files[0];
     if (!file) return;
 
+    const titreFichier = formaterTitreDepuisNomFichier(file.name);
     const reader = new FileReader();
+
     reader.onload = (e) => {
       try {
         const data = new Uint8Array(e.target.result);
@@ -582,11 +677,12 @@
 
         if (!rows.length) return alert("Le fichier Excel est vide.");
 
+        matchData.competition = titreFichier;
+
         let startIndex = 0;
         const firstRowA = String(rows[0][0] || "").trim();
         const firstRowB = String(rows[0][1] || "").trim();
 
-        // Si la ligne 1 ne contient pas d'action chiffrée, on l'utilise comme noms d'équipes
         if ((firstRowA || firstRowB) && !analyserCelluleExcel(firstRowA, "home").length && !analyserCelluleExcel(firstRowB, "away").length) {
           if (firstRowA) matchData.home = firstRowA;
           if (firstRowB) matchData.away = firstRowB;
@@ -602,7 +698,8 @@
         }
 
         if (!eventsExtraits.length) {
-          return alert("Aucune action reconnue dans les colonnes A et B. Vérifiez le format : Minutage + Type + Auteur (ex: 12' Essai J. DUPONT).");
+          toutActualiser();
+          return alert("Titre mis à jour, mais aucune action reconnue dans les colonnes A et B.");
         }
 
         matchData.events = reconstruireEvenements(eventsExtraits);
@@ -651,8 +748,73 @@
     dessinerTableauCompact();
     dessinerStats();
     dessinerGraphique();
+    dessinerTimelinePrincipale();
     dessinerCartons();
     genererArticle();
+  }
+
+  function getBadgeClass(typeStr) {
+    const t = (typeStr || "").toLowerCase();
+    if (t.includes("transfo") || t.includes("pénalité") || t.includes("drop")) return "b-transfo";
+    if (t.includes("blanc")) return "b-blanc";
+    if (t.includes("jaune") || t.includes("2 min")) return "b-jaune";
+    if (t.includes("rouge")) return "b-rouge";
+    if (t.includes("remplacement")) return "b-remp";
+    return "b-essai";
+  }
+
+  function dessinerTimelinePrincipale() {
+    const board = document.getElementById("mainTimelineBoard");
+    const dur = matchData.duration || 80;
+    const isActionPrincipale = (ev) => {
+      const t = (ev.type || "").toLowerCase();
+      return t.includes("essai") || t.includes("transfo") || t.includes("but") || t.includes("pénalité") || t.includes("drop") || t.includes("carton");
+    };
+
+    const sides = [
+      { key: "home", label: matchData.home, clsName: "team-home" },
+      { key: "away", label: matchData.away, clsName: "team-away" }
+    ];
+
+    let html = "";
+    sides.forEach(side => {
+      const evs = matchData.events
+        .filter(e => e.team === side.key && isActionPrincipale(e))
+        .sort((a, b) => a.min - b.min);
+
+      const pinsHtml = evs.map((ev, idx) => {
+        const pct = Math.min(Math.max((ev.min / dur) * 100, 3), 97);
+        const rowClass = evs.length > 4 ? (idx % 2 === 0 ? "alt-row" : "low-row") : "";
+        const shortLabel = `${ev.min}' ${ev.type}${ev.player ? " • " + ev.player : ""}`;
+        const titleFull = `${ev.min}' — ${ev.type}${ev.player ? " (" + ev.player + ")" : ""}`;
+        return `<span class="tl-pin badge ${getBadgeClass(ev.type)} ${rowClass}" style="left:${pct}%" title="${titleFull}">${shortLabel}</span>`;
+      }).join("");
+
+      html += `
+        <div class="timeline-side-row">
+          <div class="timeline-side-header">
+            <span class="${side.clsName}">${side.label}</span>
+            <span style="color:#94a3b8; font-size:0.78rem;">${evs.length} action(s) clé(s)</span>
+          </div>
+          <div class="timeline-axis">
+            <div class="timeline-mid-marker" title="Mi-temps"></div>
+            ${pinsHtml || `<span style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); color:#64748b; font-size:0.78rem;">Aucune action principale</span>`}
+          </div>
+        </div>
+      `;
+    });
+
+    html += `
+      <div class="timeline-ticks">
+        <span>0'</span>
+        <span>${Math.round(dur * 0.25)}'</span>
+        <span>${Math.round(dur * 0.5)}' (Mi-temps)</span>
+        <span>${Math.round(dur * 0.75)}'</span>
+        <span>${dur}'</span>
+      </div>
+    `;
+
+    board.innerHTML = html;
   }
 
   function dessinerTableauCompact() {
@@ -660,13 +822,7 @@
     tbody.innerHTML = "";
 
     const formatEvent = (ev) => {
-      const t = ev.type.toLowerCase();
-      let badge = "b-essai";
-      if (t.includes("transfo") || t.includes("pénalité") || t.includes("drop")) badge = "b-transfo";
-      else if (t.includes("blanc")) badge = "b-blanc";
-      else if (t.includes("jaune") || t.includes("2 min")) badge = "b-jaune";
-      else if (t.includes("rouge")) badge = "b-rouge";
-      else if (t.includes("remplacement")) badge = "b-remp";
+      const badge = getBadgeClass(ev.type);
       return `${ev.player ? `<strong>${ev.player}</strong> ` : ""}<span class="badge ${badge}">${ev.type}</span>`;
     };
 
@@ -750,13 +906,13 @@
     if (chartInstance) chartInstance.destroy();
     const ctx = document.getElementById("scoreChart").getContext("2d");
 
-    const gradHome = ctx.createLinearGradient(0, 0, 0, 220);
-    gradHome.addColorStop(0, "rgba(56, 189, 248, 0.45)");
-    gradHome.addColorStop(1, "rgba(56, 189, 248, 0.0)");
+    const gradHome = ctx.createLinearGradient(0, 0, 0, 240);
+    gradHome.addColorStop(0, "rgba(56, 189, 248, 0.42)");
+    gradHome.addColorStop(1, "rgba(56, 189, 248, 0.02)");
 
-    const gradAway = ctx.createLinearGradient(0, 0, 0, 220);
-    gradAway.addColorStop(0, "rgba(251, 146, 60, 0.45)");
-    gradAway.addColorStop(1, "rgba(251, 146, 60, 0.0)");
+    const gradAway = ctx.createLinearGradient(0, 0, 0, 240);
+    gradAway.addColorStop(0, "rgba(251, 146, 60, 0.42)");
+    gradAway.addColorStop(1, "rgba(251, 146, 60, 0.02)");
 
     chartInstance = new Chart(ctx, {
       type: "line",
@@ -771,7 +927,8 @@
             pointBackgroundColor: "#38bdf8",
             pointBorderColor: "#ffffff",
             pointBorderWidth: 2,
-            pointRadius: 4.5,
+            pointRadius: 5,
+            pointHoverRadius: 7,
             backgroundColor: gradHome,
             fill: true,
             stepped: true
@@ -784,7 +941,8 @@
             pointBackgroundColor: "#fb923c",
             pointBorderColor: "#ffffff",
             pointBorderWidth: 2,
-            pointRadius: 4.5,
+            pointRadius: 5,
+            pointHoverRadius: 7,
             backgroundColor: gradAway,
             fill: true,
             stepped: true
@@ -793,10 +951,28 @@
       },
       options: {
         responsive: true,
-        plugins: { legend: { labels: { color: "#f8fafc", font: { weight: "bold" } } } },
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: {
+            position: "top",
+            labels: {
+              color: "#f8fafc",
+              font: { weight: "bold", size: 12 },
+              boxWidth: 16,
+              padding: 14
+            }
+          }
+        },
         scales: {
-          x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(255,255,255,0.07)" } },
-          y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(255,255,255,0.07)" }, beginAtZero: true }
+          x: {
+            ticks: { color: "#cbd5e1", font: { weight: "600", size: 11 }, maxRotation: 0, autoSkipPadding: 14 },
+            grid: { color: "rgba(255,255,255,0.08)" }
+          },
+          y: {
+            ticks: { color: "#cbd5e1", font: { weight: "700", size: 11 }, padding: 6 },
+            grid: { color: "rgba(255,255,255,0.1)" },
+            beginAtZero: true
+          }
         }
       }
     });
@@ -840,17 +1016,21 @@
     const tone = document.getElementById("toneSelect").value;
     const hTotal = matchData.events.filter(e => e.team === "home").reduce((s, e) => s + (e.pts || 0), 0);
     const aTotal = matchData.events.filter(e => e.team === "away").reduce((s, e) => s + (e.pts || 0), 0);
-    const hScores = matchData.events.filter(e => e.team === "home" && e.pts >= 3).map(e => `${e.player ? e.player + " " : ""}(${e.min}')`).join(", ");
-    const aScores = matchData.events.filter(e => e.team === "away" && e.pts >= 3).map(e => `${e.player ? e.player + " " : ""}(${e.min}')`).join(", ");
+    const hScores = matchData.events.filter(e => e.team === "home" && e.pts >= 1).map(e => `${e.player ? e.player + " " : ""}(${e.min}')`).join(", ");
+    const aScores = matchData.events.filter(e => e.team === "away" && e.pts >= 1).map(e => `${e.player ? e.player + " " : ""}(${e.min}')`).join(", ");
     const hCards = matchData.events.filter(e => e.team === "home" && e.type.toLowerCase().includes("carton")).length;
     const aCards = matchData.events.filter(e => e.team === "away" && e.type.toLowerCase().includes("carton")).length;
     const winner = hTotal >= aTotal ? matchData.home : matchData.away;
     const out = document.getElementById("articleOutput");
 
-    if (tone === "breve") {
-      out.innerHTML = `<p>Score final : ${matchData.home} ${hTotal} - ${aTotal} ${matchData.away} (${matchData.halftimeScore} à la pause). Dans un duel engagé, ${winner} décroche la victoire. Côté ${matchData.home}, les réalisations sont signées ${hScores || "le collectif local"}. Pour ${matchData.away}, ${aScores || "les visiteurs"} ont trouvé la faille dans une fin de match marquée par ${hCards + aCards} cartons au total.</p>`;
-    } else if (tone === "tactique") {
-      out.innerHTML = `<p>La gestion des temps faibles et de la discipline a dicté le scénario de cette opposition entre ${matchData.home} et ${matchData.away} (${hTotal}-${aTotal}). Avec ${hCards} cartons concédés par les locaux contre ${aCards} pour les visiteurs, chaque infériorité numérique a immédiatement ouvert des brèches exploitées par ${hScores || "l'attaque locale"} d'un côté et ${aScores || "l'attaque visiteuse"} de l'autre. La bascule s'est opérée dans le dernier quart d'heure lorsque ${winner} a su reprendre le contrôle du tableau d'affichage malgré la tension de fin de partie.</p>`;
+    if (tone === "reseaux") {
+      out.innerHTML = `<p>🔥 Score final : ${matchData.home} ${hTotal} - ${aTotal} ${matchData.away} (${matchData.halftimeScore} à la pause) ! Victoire de ${winner} au terme d'une rencontre animée. Côté ${matchData.home} : ${hScores || "collectif"}. Côté ${matchData.away} : ${aScores || "collectif"}. #Sport #Match #Score</p>`;
+    } else if (tone === "elabore") {
+      out.innerHTML = `
+        <p>Dans une opposition particulièrement vivante inscrite au programme de ${matchData.competition}, ${winner} a imposé sa loi sur le score final de ${hTotal} à ${aTotal}. Dès les premières minutes, la dynamique offensive a imprimé un rythme élevé à la rencontre, conduisant les deux camps à la pause sur le score de ${matchData.halftimeScore}. Les joueurs de ${matchData.home} ont su bonifier leurs temps forts grâce à ${hScores || "leurs réalisateurs"}, pendant que ${matchData.away} trouvait des solutions par l'intermédiaire de ${aScores || "ses finisseurs"}.</p>
+        <p>Au retour des vestiaires, l'engagement n'a pas faibli et la discipline est devenue un paramètre déterminant avec ${hCards} carton(s) pour ${matchData.home} et ${aCards} carton(s) pour ${matchData.away}. Chaque séquence clé a pesé dans l'évolution du tableau d'affichage, confirmant la supériorité de ${winner} dans la gestion des moments décisifs jusqu'au coup de sifflet final.</p>
+        <p>Sur l'ensemble de la partie, la variété des actions offensives et l'intensité des duels ont offert une lecture claire de la rencontre, illustrée par l'écart final de ${Math.abs(hTotal - aTotal)} points entre deux formations qui n'ont rien lâché.</p>
+      `;
     } else {
       out.innerHTML = `
         <p>Au terme d'une rencontre animée et riche en rebondissements, ${winner} a eu le dernier mot sur le score de ${hTotal} à ${aTotal} face à son adversaire du jour. Dès le premier acte, les deux formations se sont livré un duel offensif soutenu, permettant d'atteindre la pause sur la marque de ${matchData.halftimeScore}. Les locaux de ${matchData.home} ont appuyé sur l'accélérateur grâce aux réalisations de ${hScores || "leurs attaquants"}, tandis que ${matchData.away} est resté au contact par l'intermédiaire de ${aScores || "ses finisseurs"}.</p>
