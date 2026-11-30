@@ -58,14 +58,19 @@
     .tool-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     input[type="text"], input[type="number"], select, textarea {
-      background: linear-gradient(180deg, #0d1424 0%, #162138 100%);
-      color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: #131c31;
+      background-image: linear-gradient(180deg, #0d1424 0%, #162138 100%);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.22);
       box-shadow: inset 0 3px 6px rgba(0,0,0,0.55), 0 1px 0 rgba(255,255,255,0.1);
       padding: 8px 12px;
       border-radius: 13px;
       font-size: 0.85rem;
       font-weight: 600;
+    }
+    select option {
+      background-color: #131c31;
+      color: #f8fafc;
     }
     input[type="number"] { width: 68px; }
     input[type="text"].player-input { width: 140px; }
@@ -230,7 +235,6 @@
       transition: width 0.5s ease;
     }
 
-    /* Timeline pleine largeur des actions principales */
     .timeline-board {
       position: relative;
       background: rgba(9, 14, 26, 0.68);
@@ -280,12 +284,8 @@
       box-shadow: 0 3px 7px rgba(0,0,0,0.5), inset 0 1px 1px rgba(255,255,255,0.7);
       cursor: default;
     }
-    .tl-pin.alt-row {
-      top: 22%;
-    }
-    .tl-pin.low-row {
-      top: 78%;
-    }
+    .tl-pin.alt-row { top: 22%; }
+    .tl-pin.low-row { top: 78%; }
     .timeline-ticks {
       display: flex;
       justify-content: space-between;
@@ -890,15 +890,18 @@
     const labels = ["0'"];
     const hSeries = [0], aSeries = [0];
 
-    matchData.events.forEach(ev => {
-      if (ev.pts > 0) {
-        if (ev.team === "home") hPts += ev.pts;
-        if (ev.team === "away") aPts += ev.pts;
-        labels.push(ev.min + "'");
-        hSeries.push(hPts);
-        aSeries.push(aPts);
-      }
+    const scoringEvents = matchData.events
+      .filter(ev => ev.team !== "divider" && (ev.pts || 0) > 0)
+      .sort((a, b) => a.min - b.min);
+
+    scoringEvents.forEach(ev => {
+      if (ev.team === "home") hPts += ev.pts;
+      if (ev.team === "away") aPts += ev.pts;
+      labels.push(ev.min + "'");
+      hSeries.push(hPts);
+      aSeries.push(aPts);
     });
+
     labels.push(matchData.duration + "'");
     hSeries.push(hPts);
     aSeries.push(aPts);
@@ -907,11 +910,11 @@
     const ctx = document.getElementById("scoreChart").getContext("2d");
 
     const gradHome = ctx.createLinearGradient(0, 0, 0, 240);
-    gradHome.addColorStop(0, "rgba(56, 189, 248, 0.42)");
+    gradHome.addColorStop(0, "rgba(56, 189, 248, 0.35)");
     gradHome.addColorStop(1, "rgba(56, 189, 248, 0.02)");
 
     const gradAway = ctx.createLinearGradient(0, 0, 0, 240);
-    gradAway.addColorStop(0, "rgba(251, 146, 60, 0.42)");
+    gradAway.addColorStop(0, "rgba(251, 146, 60, 0.35)");
     gradAway.addColorStop(1, "rgba(251, 146, 60, 0.02)");
 
     chartInstance = new Chart(ctx, {
@@ -931,7 +934,8 @@
             pointHoverRadius: 7,
             backgroundColor: gradHome,
             fill: true,
-            stepped: true
+            stepped: false,
+            tension: 0.25
           },
           {
             label: matchData.away,
@@ -945,7 +949,8 @@
             pointHoverRadius: 7,
             backgroundColor: gradAway,
             fill: true,
-            stepped: true
+            stepped: false,
+            tension: 0.25
           }
         ]
       },
