@@ -1,0 +1,2105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="sticker">
+  <title>Parcours en relief — Joueurs de R1 Bretagne</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Sticker base tokens adapted for Pixar 3D studio clarity & WCAG AA+ contrast */
+      --background: #f6f2fb;
+      --surface-container-low: #ffffff;
+      --surface-container: #efe8f7;
+      --surface-container-high: #e4daf0;
+
+      /* Ink */
+      --on-surface: #26182c;
+      --on-surface-variant: #523e5c;
+
+      /* Rules */
+      --outline: #8d7899;
+      --outline-variant: #d8cbe3;
+
+      /* Accents (all text-on-accent pairs verified >= 5.5:1) */
+      --primary: #b81d77;
+      --on-primary: #ffffff;
+      --primary-container: #ffd8ee;
+      --on-primary-container: #5c083a;
+
+      --secondary: #65429c;
+      --on-secondary: #ffffff;
+      --secondary-container: #e9dfff;
+      --on-secondary-container: #331c5c;
+
+      --tertiary: #0088c2;
+      --tertiary-ink-bg: #006999;
+      --on-tertiary: #ffffff;
+      --tertiary-container: #d8f2ff;
+      --on-tertiary-container: #083d59;
+
+      --error: #c53030;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #b81d77;
+      --data-2: #65429c;
+      --data-3: #006999;
+      --data-4: #a84a00;
+      --data-context: #c8b8d0;
+
+      /* Fonts */
+      --font-headline: 'DM Sans', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-label: 'DM Sans', sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 1.35rem;
+      --rounded-lg: 2rem;
+      --rounded-full: 9999px;
+
+      /* Style effects (Sticker tinted shadows + Pixar 3D sculpted clay relief) */
+      --shadow-pink: 0 10px 24px rgb(184 29 119 / 0.16), 0 3px 8px rgb(38 24 44 / 0.08);
+      --shadow-pink-deep: 0 16px 34px rgb(184 29 119 / 0.28), 0 6px 14px rgb(38 24 44 / 0.12);
+      --shadow-grape: 0 10px 24px rgb(101 66 156 / 0.16), 0 3px 8px rgb(38 24 44 / 0.08);
+      --shadow-sky: 0 10px 24px rgb(0 105 153 / 0.16), 0 3px 8px rgb(38 24 44 / 0.08);
+      --shadow-clay-inset: inset 0 4px 8px rgb(255 255 255 / 0.95), inset 0 -5px 10px rgb(101 66 156 / 0.10);
+      --shadow-clay-well: inset 0 4px 10px rgb(38 24 44 / 0.09), inset 0 -2px 6px rgb(255 255 255 / 0.85);
+      --shadow-clay-btn-primary: inset 0 3px 5px rgb(255 255 255 / 0.42), inset 0 -4px 7px rgb(74 8 46 / 0.35), 0 8px 18px rgb(184 29 119 / 0.28);
+      --shadow-clay-btn-secondary: inset 0 3px 5px rgb(255 255 255 / 0.38), inset 0 -4px 7px rgb(36 16 74 / 0.35), 0 8px 18px rgb(101 66 156 / 0.24);
+      --shadow-clay-btn-soft: inset 0 3px 6px rgb(255 255 255 / 0.95), inset 0 -3px 6px rgb(101 66 156 / 0.12), 0 5px 12px rgb(38 24 44 / 0.08);
+      --surface-3d-card: linear-gradient(180deg, #ffffff 0%, #faf6ff 100%);
+      --surface-3d-stage: linear-gradient(165deg, #ffffff 0%, #f5eeff 100%);
+      --pop-scale: scale(1.03);
+      --lift: translateY(-5px);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      /* 3. Shared semantic & scale tokens */
+      --positive: #157347;
+      --positive-container: #d7f7e6;
+      --on-positive-container: #0b4228;
+      --warning: #a84a00;
+      --warning-container: #ffe8cc;
+      --on-warning-container: #572400;
+      --neutral-container: #e8eef7;
+      --on-neutral-container: #253752;
+      --focus: #b81d77;
+
+      /* Pixar 3D SVG studio lighting & club emblem colors */
+      --studio-highlight: #ffffff;
+      --studio-shade: #26182c;
+      --club-gold: #f0b429;
+      --club-charcoal: #2e2938;
+      --club-blue: #1d5fc4;
+      --club-red: #cc2936;
+      --club-orange: #e06514;
+      --club-teal: #147a73;
+      --club-green: #1f8a4c;
+      --club-sky: #2589bd;
+      --club-violet: #6b46c1;
+
+      /* Type scale (Dashboard / Data Explorer) */
+      --display-size: clamp(1.9rem, 1.45rem + 1.5vw, 2.75rem);
+      --headline-size: clamp(1.3rem, 1.1rem + 0.65vw, 1.65rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+      --body-size: clamp(0.95rem, 0.92rem + 0.15vw, 1rem);
+      --label-size: 0.78rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      color: var(--on-surface);
+      background:
+        radial-gradient(circle at 12% 8%, var(--primary-container) 0%, transparent 32%),
+        radial-gradient(circle at 88% 14%, var(--tertiary-container) 0%, transparent 34%),
+        var(--background);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Prevent apostrophe/word truncation everywhere */
+    .no-split {
+      display: inline-block;
+      white-space: nowrap;
+    }
+    h1, h2, h3, h4, p, span, button, td, th {
+      overflow-wrap: break-word;
+      word-break: normal;
+      hyphens: none;
+    }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    /* Hero 3D Studio Header */
+    .hero-panel {
+      background: var(--surface-3d-stage);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      box-shadow: var(--shadow-clay-inset), var(--shadow-grape);
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: center;
+    }
+
+    .kicker-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      box-shadow: var(--shadow-clay-btn-soft);
+      margin-bottom: var(--space-sm);
+    }
+
+    .display {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: var(--display-size);
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      margin: 0 0 var(--space-md) 0;
+      color: var(--on-surface);
+    }
+    .display em {
+      font-style: normal;
+      color: var(--primary);
+    }
+
+    .hero-lede {
+      margin: 0;
+      max-width: 62ch;
+      color: var(--on-surface-variant);
+      font-size: var(--subhead-size);
+      line-height: 1.55;
+    }
+
+    /* Top KPI 3D Relief Tiles */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .kpi-tile {
+      background: var(--surface-3d-card);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      box-shadow: var(--shadow-clay-inset), var(--shadow-pink);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .kpi-tile:nth-child(2) { box-shadow: var(--shadow-clay-inset), var(--shadow-sky); }
+    .kpi-tile:nth-child(3) { box-shadow: var(--shadow-clay-inset), var(--shadow-grape); }
+
+    .kpi-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+    .kpi-tile:first-child .kpi-value { color: var(--primary); }
+    .kpi-caption {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.35;
+    }
+
+    /* Section Headings */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .section-sub {
+      margin: var(--space-xs) 0 0 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+    }
+
+    /* Filter Pills Row */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      background: var(--surface-container);
+      padding: var(--space-sm);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-clay-well);
+    }
+
+    .filter-btn {
+      appearance: none;
+      border: 0;
+      border-radius: var(--rounded-full);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: var(--shadow-clay-btn-soft);
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out);
+    }
+    .filter-btn:hover {
+      transform: var(--pop-scale);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .filter-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-clay-btn-primary);
+    }
+    .filter-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Player Selector 3D Card Grid */
+    .players-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(285px, 100%), 1fr));
+      gap: var(--space-lg);
+      padding: var(--space-xs);
+    }
+
+    .player-card-wrap {
+      container-type: inline-size;
+    }
+
+    .player-card {
+      width: 100%;
+      text-align: left;
+      appearance: none;
+      border: 0;
+      cursor: pointer;
+      background: var(--surface-3d-card);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-clay-inset), var(--shadow-pink);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out);
+      position: relative;
+      color: var(--on-surface);
+      font-family: var(--font-body);
+    }
+    .player-card-wrap:nth-child(3n+2) .player-card {
+      box-shadow: var(--shadow-clay-inset), var(--shadow-sky);
+    }
+    .player-card-wrap:nth-child(3n+3) .player-card {
+      box-shadow: var(--shadow-clay-inset), var(--shadow-grape);
+    }
+
+    .player-card:hover {
+      transform: var(--lift);
+      box-shadow: var(--shadow-clay-inset), var(--shadow-pink-deep);
+    }
+    .player-card:active {
+      transform: scale(0.98);
+    }
+    .player-card[aria-pressed="true"] {
+      box-shadow: 0 0 0 3px var(--primary), var(--shadow-clay-inset), var(--shadow-pink-deep);
+      transform: translateY(-3px);
+    }
+
+    .player-card-top {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .avatar-3d {
+      width: 66px;
+      height: 66px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 6px 10px rgb(38 24 44 / 0.16));
+    }
+
+    .player-identity {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-width: 0;
+    }
+
+    .player-name {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.25rem;
+      line-height: 1.22;
+      color: var(--on-surface);
+    }
+
+    .player-meta {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      line-height: 1.35;
+    }
+
+    .player-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--rounded-full);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      line-height: 1.25;
+      box-shadow: var(--shadow-clay-btn-soft);
+    }
+    .pill-primary {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .pill-secondary {
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+    }
+    .pill-sky {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .pill-positive {
+      background: var(--positive-container);
+      color: var(--on-positive-container);
+    }
+    .pill-warning {
+      background: var(--warning-container);
+      color: var(--on-warning-container);
+    }
+    .pill-neutral {
+      background: var(--neutral-container);
+      color: var(--on-neutral-container);
+    }
+
+    .player-cta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .player-card[aria-pressed="true"] .player-cta-row {
+      color: var(--secondary);
+    }
+
+    /* Interactive 3D Stage & Club Carousel */
+    .stage-panel {
+      background: var(--surface-3d-stage);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      box-shadow: var(--shadow-clay-inset), var(--shadow-sky);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .dossier-header {
+      background: var(--surface-3d-card);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-clay-inset), var(--shadow-grape);
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: var(--space-lg);
+      align-items: center;
+    }
+
+    .dossier-avatar {
+      width: 84px;
+      height: 84px;
+      filter: drop-shadow(0 10px 14px rgb(38 24 44 / 0.18));
+    }
+
+    .dossier-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-xs);
+    }
+
+    .dossier-name {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: clamp(1.5rem, 1.25rem + 0.9vw, 2rem);
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+
+    .dossier-note {
+      margin: var(--space-xs) 0 0 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      font-size: 0.95rem;
+    }
+
+    .dossier-stat-box {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      box-shadow: var(--shadow-clay-well);
+      text-align: center;
+      min-width: 140px;
+    }
+    .dossier-stat-num {
+      display: block;
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: 2.25rem;
+      line-height: 1;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .dossier-stat-lbl {
+      display: block;
+      margin-top: var(--space-xs);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+    }
+
+    /* Stepper & Scroll Controls */
+    .carousel-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .nav-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .btn-3d {
+      appearance: none;
+      border: 0;
+      border-radius: var(--rounded-full);
+      padding: var(--space-sm) var(--space-lg);
+      min-height: 44px;
+      font-family: var(--font-label);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  opacity var(--dur-micro) var(--ease-out);
+    }
+    .btn-3d:hover:not(:disabled) { transform: var(--pop-scale); }
+    .btn-3d:active:not(:disabled) { transform: scale(0.97); }
+    .btn-3d:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-3d-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-clay-btn-primary);
+    }
+    .btn-3d-secondary {
+      background: var(--secondary);
+      color: var(--on-secondary);
+      box-shadow: var(--shadow-clay-btn-secondary);
+    }
+    .btn-3d-soft {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: var(--shadow-clay-btn-soft);
+    }
+
+    .progress-readout {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      flex: 1 1 240px;
+      max-width: 420px;
+    }
+    .progress-text {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .progress-track {
+      height: 14px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      box-shadow: var(--shadow-clay-well);
+      padding: 2px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--rounded-full);
+      background: var(--tertiary);
+      box-shadow: inset 0 2px 3px rgb(255 255 255 / 0.55);
+      transition: width var(--dur-short) var(--ease-bounce);
+      width: 10%;
+    }
+
+    /* Timeline Quick-Step Dots */
+    .timeline-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .step-pill {
+      appearance: none;
+      border: 0;
+      border-radius: var(--rounded-full);
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0.35rem 0.85rem;
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      box-shadow: var(--shadow-clay-btn-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-short) var(--ease-out);
+    }
+    .step-pill:hover {
+      transform: var(--pop-scale);
+      color: var(--on-surface);
+      background: var(--secondary-container);
+    }
+    .step-pill[aria-current="step"] {
+      background: var(--secondary);
+      color: var(--on-secondary);
+      box-shadow: var(--shadow-clay-btn-secondary);
+    }
+    .step-pill-num {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+
+    /* Horizontal 3D Scroll Track */
+    .club-track-shell {
+      background: var(--surface-container);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-clay-well);
+      padding: var(--space-lg) var(--space-md);
+    }
+
+    .club-carousel {
+      display: flex;
+      gap: var(--space-lg);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      padding: var(--space-sm) var(--space-sm) var(--space-lg) var(--space-sm);
+      scrollbar-color: var(--secondary) var(--surface-container-high);
+      scrollbar-width: thin;
+    }
+    .club-carousel::-webkit-scrollbar {
+      height: 10px;
+    }
+    .club-carousel::-webkit-scrollbar-track {
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+    }
+    .club-carousel::-webkit-scrollbar-thumb {
+      background: var(--secondary);
+      border-radius: var(--rounded-full);
+    }
+
+    .club-card {
+      flex: 0 0 clamp(285px, 34vw, 355px);
+      scroll-snap-align: center;
+      background: var(--surface-3d-card);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-clay-inset), var(--shadow-grape);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out);
+      text-align: left;
+      border: 0;
+      font-family: var(--font-body);
+      color: var(--on-surface);
+      position: relative;
+    }
+    .club-card:nth-child(3n+2) {
+      box-shadow: var(--shadow-clay-inset), var(--shadow-sky);
+    }
+    .club-card:nth-child(3n+3) {
+      box-shadow: var(--shadow-clay-inset), var(--shadow-pink);
+    }
+    .club-card:hover {
+      transform: var(--lift);
+    }
+    .club-card.is-active {
+      box-shadow: 0 0 0 3px var(--primary), var(--shadow-clay-inset), var(--shadow-pink-deep);
+      transform: translateY(-6px) scale(1.02);
+    }
+
+    .club-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+
+    .club-step-tag {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      padding: 0.3rem 0.7rem;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      box-shadow: var(--shadow-clay-btn-soft);
+    }
+    .club-card.is-active .club-step-tag {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .club-crest-3d {
+      width: 58px;
+      height: 58px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 6px 10px rgb(38 24 44 / 0.16));
+    }
+
+    .club-name {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.2rem;
+      line-height: 1.25;
+      color: var(--on-surface);
+    }
+
+    .club-period-box {
+      background: var(--surface-container);
+      border-radius: 1rem;
+      padding: var(--space-sm) var(--space-md);
+      box-shadow: var(--shadow-clay-well);
+      font-size: 0.9375rem;
+      line-height: 1.45;
+      color: var(--on-surface);
+    }
+    .club-period-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      margin-bottom: 0.2rem;
+    }
+
+    .club-card-foot {
+      margin-top: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    /* Comparison & Cross-Club Analytics Row */
+    .insights-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+
+    .relief-panel {
+      background: var(--surface-3d-card);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-clay-inset), var(--shadow-grape);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .bar-row-btn {
+      appearance: none;
+      border: 0;
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 48px;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: minmax(145px, 1.1fr) minmax(0, 1.6fr) auto;
+      gap: var(--space-md);
+      align-items: center;
+      text-align: left;
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      box-shadow: var(--shadow-clay-btn-soft);
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-short) var(--ease-out);
+    }
+    .bar-row-btn:hover {
+      transform: translateX(4px);
+      background: var(--primary-container);
+    }
+    .bar-row-btn.is-selected {
+      box-shadow: 0 0 0 2.5px var(--primary), var(--shadow-clay-btn-soft);
+      background: var(--surface-container-low);
+    }
+
+    .bar-player-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      line-height: 1.25;
+    }
+
+    .lollipop-track {
+      height: 16px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      box-shadow: var(--shadow-clay-well);
+      position: relative;
+      overflow: hidden;
+    }
+    .lollipop-fill {
+      height: 100%;
+      border-radius: var(--rounded-full);
+      box-shadow: inset 0 2px 4px rgb(255 255 255 / 0.5);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+    .lollipop-fill.over { background: var(--data-1); }
+    .lollipop-fill.limit { background: var(--data-4); }
+    .lollipop-fill.under { background: var(--data-3); }
+
+    .bar-count {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .threshold-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: var(--rounded-full);
+      margin-right: 0.35rem;
+      vertical-align: middle;
+    }
+
+    /* Shared Clubs Bridge List */
+    .bridge-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .bridge-item {
+      background: var(--surface-container);
+      border-radius: 1rem;
+      padding: var(--space-sm) var(--space-md);
+      box-shadow: var(--shadow-clay-well);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .bridge-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-weight: 800;
+      color: var(--on-surface);
+    }
+    .bridge-players {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+    .mini-jump-btn {
+      appearance: none;
+      border: 0;
+      border-radius: var(--rounded-full);
+      padding: 0.35rem 0.7rem;
+      min-height: 36px;
+      font-family: var(--font-body);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--surface-container-low);
+      color: var(--primary);
+      box-shadow: var(--shadow-clay-btn-soft);
+      transition: transform var(--dur-micro) var(--ease-bounce),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .mini-jump-btn:hover {
+      transform: var(--pop-scale);
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Complete Reference Table for Active Player */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      box-shadow: var(--shadow-clay-inset), var(--shadow-pink);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    thead th {
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: var(--space-md);
+    }
+    tbody td {
+      padding: var(--space-md);
+      color: var(--on-surface);
+      vertical-align: top;
+      line-height: 1.45;
+    }
+    tbody tr:nth-child(even) {
+      background: var(--surface-container);
+    }
+    tbody tr.active-row {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    tbody tr.active-row td {
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+    .row-jump-btn {
+      appearance: none;
+      border: 0;
+      border-radius: var(--rounded-full);
+      padding: 0.35rem 0.75rem;
+      min-height: 36px;
+      cursor: pointer;
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+      box-shadow: var(--shadow-clay-btn-soft);
+    }
+    .row-jump-btn:hover {
+      background: var(--secondary);
+      color: var(--on-secondary);
+    }
+
+    /* Footer */
+    .sources-footer {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-clay-well);
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+    .sources-footer strong {
+      color: var(--on-surface);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .hero-panel {
+        grid-template-columns: 1fr;
+      }
+      .dossier-header {
+        grid-template-columns: 1fr;
+        justify-items: start;
+      }
+      .insights-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .hero-panel,
+      .stage-panel {
+        padding: var(--space-lg) var(--space-md);
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .bar-row-btn {
+        grid-template-columns: 1fr auto;
+      }
+      .bar-row-btn .lollipop-track {
+        grid-column: 1 / -1;
+      }
+      .club-card {
+        flex: 0 0 84%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- 1. Hero Header + Top KPIs -->
+    <header class="hero-panel">
+      <div>
+        <span class="kicker-pill">
+          <i data-lucide="compass" style="width:16px;height:16px;" aria-hidden="true"></i>
+          Régional 1 Bretagne · Poule A (Finistère)
+        </span>
+        <h1 class="display">Parcours en <em>relief</em> des joueurs</h1>
+        <p class="hero-lede">
+          Choisissez un joueur des Paotred Dispount ou de l'AG Plouvorn, puis faites défiler étape par étape les différents clubs qu'il a connus — de la formation chez les jeunes jusqu'aux terrains de la saison 2026–2027.
+        </p>
+      </div>
+      <div class="kpi-grid" aria-label="Repères clés du dossier">
+        <div class="kpi-tile">
+          <span class="kpi-label">Effectif étudié</span>
+          <span class="kpi-value">6</span>
+          <span class="kpi-caption">joueurs documentés (42 étapes)</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">Seuil +5 clubs</span>
+          <span class="kpi-value">4</span>
+          <span class="kpi-caption">dépassent 5 clubs confirmés</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">Parcours max</span>
+          <span class="kpi-value">10</span>
+          <span class="kpi-caption">étapes recensées (record)</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. Player Selection Section -->
+    <section aria-labelledby="select-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="select-heading" class="section-title">1. Choisir un joueur</h2>
+          <p class="section-sub">Filtrez par club finistérien ou par statut vis-à-vis de la barre des cinq clubs, puis sélectionnez une fiche.</p>
+        </div>
+        <div class="filter-bar" role="group" aria-label="Filtrer les joueurs">
+          <button type="button" class="filter-btn" data-filter="all" aria-pressed="true" onclick="setFilter('all')">
+            Tous (6)
+          </button>
+          <button type="button" class="filter-btn" data-filter="paotred" aria-pressed="false" onclick="setFilter('paotred')">
+            Paotred Dispount (4)
+          </button>
+          <button type="button" class="filter-btn" data-filter="plouvorn" aria-pressed="false" onclick="setFilter('plouvorn')">
+            AG Plouvorn (2)
+          </button>
+          <button type="button" class="filter-btn" data-filter="over5" aria-pressed="false" onclick="setFilter('over5')">
+            + de 5 clubs (4)
+          </button>
+        </div>
+      </div>
+      <div id="players-grid" class="players-grid"></div>
+    </section>
+
+    <!-- 3. Interactive 3D Club Carousel Stage -->
+    <section id="club-stage-section" class="stage-panel" aria-labelledby="stage-heading">
+      <div class="dossier-header" id="dossier-header"></div>
+
+      <div class="carousel-controls">
+        <div class="nav-btn-group">
+          <button type="button" id="btn-prev-club" class="btn-3d btn-3d-soft" onclick="stepClub(-1)">
+            <i data-lucide="arrow-left" style="width:18px;height:18px;" aria-hidden="true"></i>
+            Club précédent
+          </button>
+          <button type="button" id="btn-next-club" class="btn-3d btn-3d-primary" onclick="stepClub(1)">
+            Club suivant
+            <i data-lucide="arrow-right" style="width:18px;height:18px;" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="btn-3d btn-3d-secondary" onclick="selectClubStep(0)">
+            <i data-lucide="rotate-ccw" style="width:16px;height:16px;" aria-hidden="true"></i>
+            Début du parcours
+          </button>
+        </div>
+
+        <div class="progress-readout">
+          <div class="progress-text">
+            <span id="stage-heading">Défilement des clubs</span>
+            <span id="step-counter-label">Étape 1 / 10</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div id="step-progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="timeline-pills" class="timeline-pills" aria-label="Accès rapide aux étapes"></div>
+
+      <div class="club-track-shell">
+        <div id="club-carousel" class="club-carousel" tabindex="0" aria-label="Carrousel des clubs du joueur sélectionné"></div>
+      </div>
+
+      <div>
+        <h3 class="section-title" style="font-size:1.15rem; margin-bottom: var(--space-sm);">
+          Vue d'ensemble du parcours sélectionné
+        </h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Étape</th>
+                <th>Club</th>
+                <th>Catégorie / Période confirmée</th>
+                <th>Accès</th>
+              </tr>
+            </thead>
+            <tbody id="player-clubs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Cross-Player Insights: 5-Club Threshold & Shared Clubs -->
+    <section class="insights-grid" aria-label="Comparatif des carrières et clubs partagés">
+      <article class="relief-panel">
+        <div>
+          <h2 class="section-title">Comparatif : la barre des 5 clubs</h2>
+          <p class="section-sub">Cliquez sur un joueur pour charger immédiatement son parcours dans la scène ci-dessus.</p>
+        </div>
+        <div id="comparison-bars" class="bar-list"></div>
+        <div class="threshold-legend">
+          <span><span class="legend-dot" style="background:var(--data-1);"></span>Dépasse 5 clubs</span>
+          <span><span class="legend-dot" style="background:var(--data-4);"></span>À la limite (5 clubs)</span>
+          <span><span class="legend-dot" style="background:var(--data-3);"></span>Sous 5 clubs (4 recensés)</span>
+        </div>
+      </article>
+
+      <article class="relief-panel">
+        <div>
+          <h2 class="section-title">Clubs passerelles en commun</h2>
+          <p class="section-sub">Plusieurs joueurs étudiés se sont croisés ou succédé dans les mêmes clubs bretons.</p>
+        </div>
+        <div id="shared-clubs-list" class="bridge-list"></div>
+      </article>
+    </section>
+
+    <!-- 5. Grounded Sources Footer -->
+    <footer class="sources-footer">
+      <strong>Sources et méthode documentaire :</strong> données issues des synthèses vérifiées sur les effectifs R1 Bretagne (Poule A, Finistère) à l'horizon décembre 2026 — fiches joueurs et transferts Paotred Dispount 25/26, TA Rennes, Sofascore, NewsOuest, Football Database EU et effectif Régional 1 de l'AG Plouvorn. Les parcours reflètent uniquement les clubs confirmés publiquement dans ces bases.
+    </footer>
+  </main>
+
+  <script>
+    const PLAYERS = [
+      {
+        id: `mbock`,
+        name: `Erwan M'Bock`,
+        age: 34,
+        role: `Ailier gauche`,
+        currentClub: `Paotred Dispount`,
+        clubFilter: `paotred`,
+        confirmedCount: 10,
+        thresholdStatus: `over`,
+        thresholdLabel: `10 clubs · + de 5 clubs`,
+        bioNote: `Frère aîné de l'internationale française Griedge Mbock et du milieu Hianga'a Mbock. Dépasse largement la barre des cinq clubs (jeunes et seniors confondus).`,
+        jerseyColors: { main: `var(--club-gold)`, trim: `var(--club-charcoal)` },
+        clubs: [
+          {
+            name: `SC Pontanézen (Brest)`,
+            level: `Jeunes`,
+            period: `Débuts chez les jeunes (après 1998)`,
+            colors: { main: `var(--club-blue)`, trim: `var(--studio-highlight)` }
+          },
+          {
+            name: `AS Brestoise`,
+            level: `Jeunes`,
+            period: `Jeunes jusqu'à ses 15 ans`,
+            colors: { main: `var(--club-red)`, trim: `var(--club-charcoal)` }
+          },
+          {
+            name: `Stade Brestois 29`,
+            level: `Formation`,
+            period: `Formation`,
+            colors: { main: `var(--club-red)`, trim: `var(--studio-highlight)` }
+          },
+          {
+            name: `Stade Plabennécois`,
+            level: `National 2`,
+            period: `3 saisons (N2)`,
+            colors: { main: `var(--club-red)`, trim: `var(--studio-highlight)` }
+          },
+          {
+            name: `La Roche Vendée Football`,
+            level: `National 3`,
+            period: `3 saisons (N3)`,
+            colors: { main: `var(--club-red)`, trim: `var(--club-charcoal)` }
+          },
+          {
+            name: `FC Challans 85`,
+            level: `National 3`,
+            period: `2 saisons (N3)`,
+            colors: { main: `var(--club-blue)`, trim: `var(--club-gold)` }
+          },
+          {
+            name: `Stade Briochin`,
+            level: `Seniors`,
+            period: `2 saisons (avant 2021)`,
+            colors: { main: `var(--club-sky)`, trim: `var(--club-gold)` }
+          },
+          {
+            name: `FC Gueugnon`,
+            level: `Seniors`,
+            period: `Arrivé en 2021`,
+            colors: { main: `var(--club-gold)`, trim: `var(--club-blue)` }
+          },
+          {
+            name: `TA Rennes`,
+            level: `Seniors`,
+            period: `Passage avant son arrivée à Ergué-Gabéric`,
+            colors: { main: `var(--club-charcoal)`, trim: `var(--club-gold)` }
+          },
+          {
+            name: `Paotred Dispount`,
+            level: `Régional 1`,
+            period: `Arrivé au mercato hivernal 2026 (février)`,
+            colors: { main: `var(--club-gold)`, trim: `var(--club-charcoal)` }
+          }
+        ]
+      },
+      {
+        id: `njoh-eboa`,
+        name: `Thierry Njoh Eboa`,
+        age: 33,
+        role: `Défenseur latéral gauche`,
+        currentClub: `AG Plouvorn`,
+        clubFilter: `plouvorn`,
+        confirmedCount: 10,
+        displayCountText: `9+ clubs`,
+        thresholdStatus: `over`,
+        thresholdLabel: `Au moins 9 clubs · + de 5 clubs`,
+        bioNote: `Profil le plus expérimenté repéré à l'AG Plouvorn (10 étapes listées, au moins 9 clubs recensés publiquement). L'ordre et les dates exactes des premiers passages en métropole varient selon les bases ouvertes.`,
+        jerseyColors: { main: `var(--club-blue)`, trim: `var(--studio-highlight)` },
+        clubs: [
+          {
+            name: `SC Bastia`,
+            level: `Repère public`,
+            period: `Passage mentionné en entretien`,
+            colors: { main: `var(--club-blue)`, trim: `var(--studio-highlight)` }
+          },
+          {
+            name: `AC Boulogne-Billancourt`,
+            level: `Repère public`,
+            period: `Passage mentionné en entretien`,
+            colors: { main: `var(--club-orange)`, trim: `var(--club-charcoal)` }
+          },
+          {
+            name: `US Saint-Malo`,
+            level: `Seniors`,
+            period: `Jusqu'en 2019`,
+            colors: { main: `var(--club-charcoal)`, trim: `var(--club-gold)` }
+          },
+          {
+            name: `CS Sedan Ardennes`,
+            level: `Seniors`,
+            period: `À partir de 2019`,
+            colors: { main: `var(--club-green)`, trim: `var(--club-red)` }
+          },
+          {
+            name: `Louhans-Cuiseaux FC`,
+            level: `Seniors`,
+            period: `Passage entre 2020 et 2022`,
+            colors: { main: `var(--club-gold)`, trim: `var(--club-red)` }
+          },
+          {
+            name: `US Lusitanos Saint-Maur`,
+            level: `Seniors`,
+            period: `2022–2023`,
+            colors: { main: `var(--club-red)`, trim: `var(--club-green)` }
+          },
+          {
+            name: `Hyères FC`,
+            level: `Seniors`,
+            period: `Passage en 2023–2024`,
+            colors: { main: `var(--club-gold)`, trim: `var(--club-blue)` }
+          },
+          {
+            name: `Bergerac Périgord FC`,
+            level: `Seniors`,
+            period: `2024–2025`,
+            colors: { main: `var(--club-blue)`, trim: `var(--club-red)` }
+          },
+          {
+            name: `Saint-Pierre de Milizac`,
+            level: `National 3`,
+            period: `Juillet 2025 – mai 2026 (N3)`,
+            colors: { main: `var(--club-teal)`, trim: `var(--studio-highlight)` }
+          },
+          {
+            name: `AG Plouvorn`,
+            level: `Régional 1`,
+            period: `Depuis l'été 2026 (R1)`,
+            colors: { main: `var(--club-blue)`, trim: `var(--studio-highlight)` }
+          }
+        ]
+      },
+      {
+        id: `laurent`,
+        name: `Jocelyn Laurent`,
+        age: 31,
+        role: `Défenseur latéral gauche`,
+        currentClub: `Paotred Dispount`,
+        clubFilter: `paotred`,
+        confirmedCount: 7,
+        thresholdStatus: `over`,
+        thresholdLabel: `7 clubs · + de 5 clubs`,
+        bioNote: `Dépasse la barre des cinq clubs avec 7 clubs confirmés depuis ses débuts à Quimper, incluant le groupe pro du FC Lorient et deux passages à l'US Concarneau.`,
+        jerseyColors: { main: `var(--club-gold)`, trim: `var(--club-charcoal)` },
+        clubs: [
+          {
+            name: `Quimper Kerfeunteun FC (ex-US Kerfeunteun)`,
+            level: `Jeunes`,
+            period: `Débuts chez les jeunes (jusqu'à ses 17 ans)`,
+            colors: { main: `var(--club-charcoal)`, trim: `var(--studio-highlight)` }
+          },
+          {
+            name: `FC Lorient`,
+            level: `Formation / Pro`,
+            period: `Formation, réserve (2013–2018) et groupe pro (mai 2018)`,
+            colors: { main: `var(--club-orange)`, trim: `var(--club-charcoal)` }
+          },
+          {
+            name: `US Concarneau`,
+            level: `Seniors`,
+            period: `Juillet 2018 – juillet 2019 (puis un second passage en 2020–2021)`,
+            colors: { main: `var(--club-blue)`, trim: `var(--studio-highlight)` }
+          },
+          {
+            name: `Vannes OC`,
+            level: `Seniors`,
+            period: `Août 2019 – juin 2020`,
+            colors: { main: `var(--club-charcoal)`, trim: `var(--studio-highlight)` }
+          },
+          {
+            name: `SC Toulon`,
+            level: `Seniors`,
+            period: `Juillet 2021 – novembre 2021`,
+            colors: { main: `var(--club-gold)`, trim: `var(--club-blue)` }
+          },
+          {
+            name: `AS Vitré`,
+            level: `Seniors`,
+            period: `Novembre 2021 – juin 2023`,
+            colors: { main: `var(--club-red)`, trim: `var(--club-gold)` }
+          },
+          {
+            name: `Paotred Dispount (Ergué-Gabéric)`,
+            level: `Régional 1`,
+            period: `Depuis juillet 2023`,
+            colors: { main: `var(--club-gold)`, trim: `var(--club-charcoal)` }
+          }
+        ]
+      },
+      {
+        id: `buon`,
+        name: `Guillaume Buon`,
+        age: 28,
+        role: `Défenseur central`,
+        currentClub: `Paotred Dispount`,
+        clubFilter: `paotred`,
+        confirmedCount: 6,
+        thresholdStatus: `over`,
+        thresholdLabel: `6 clubs · + de 5 clubs`,
+        bioNote: `Formé entre Concarneau et Brest (contrat pro jusqu'en 2021) avant plusieurs expériences en National et National 2, puis une arrivée aux Paotred Dispount en juin 2023.`,
+        jerseyColors: { main: `var(--club-gold)`, trim: `var(--club-charcoal)` },
+        clubs: [
+          {
+            name: `US Concarneau`,
+            level: `U17 Nationaux`,
+            period: `Jusqu'en U17 Nationaux (première année)`,
+            colors: { main: `var(--club-blue)`, trim: `var(--studio-highlight)` }
+          },
+          {
+            name: `Stade Brestois 29`,
+            level: `Formation / Pro`,
+            period: `U17 (2e année), U19, réserve et contrat pro (jusqu'en 2021)`,
+            colors: { main: `var(--club-red)`, trim: `var(--studio-highlight)` }
+          },
+          {
+            name: `US Avranches`,
+            level: `National`,
+            period: `Prêt en National (à partir de 2019)`,
+            colors: { main: `var(--club-blue)`, trim: `var(--studio-highlight)` }
+          },
+          {
+            name: `FC Bastia-Borgo`,
+            level: `National`,
+            period: `Prêt en National (saison 2020–2021)`,
+            colors: { main: `var(--club-red)`, trim: `var(--club-charcoal)` }
+          },
+          {
+            name: `US Granville`,
+            level: `National 2`,
+            period: `National 2 (arrivé en septembre 2021)`,
+            colors: { main: `var(--club-blue)`, trim: `var(--studio-highlight)` }
+          },
+          {
+            name: `Paotred Dispount`,
+            level: `Régional 1`,
+            period: `Arrivé le 28 juin 2023`,
+            colors: { main: `var(--club-gold)`, trim: `var(--club-charcoal)` }
+          }
+        ]
+      },
+      {
+        id: `le-roux`,
+        name: `Guillaume Le Roux`,
+        age: 21,
+        role: `Attaquant`,
+        currentClub: `AG Plouvorn`,
+        clubFilter: `plouvorn`,
+        confirmedCount: 5,
+        thresholdStatus: `limit`,
+        thresholdLabel: `5 clubs · Limite exacte`,
+        bioNote: `Né le 5 février 2005 à Quimper et formé en Pays Bigouden. Compte 4 clubs confirmés avant sa signature à Plouvorn, soit 5 étapes au total sur les sources croisées — sans dépasser le seuil de plus de cinq clubs.`,
+        jerseyColors: { main: `var(--club-blue)`, trim: `var(--studio-highlight)` },
+        clubs: [
+          {
+            name: `Plonéour FC`,
+            level: `Jeunes`,
+            period: `Débuts chez les jeunes · Club de ses racines bigoudènes`,
+            colors: { main: `var(--club-green)`, trim: `var(--studio-highlight)` }
+          },
+          {
+            name: `Stade Brestois 29`,
+            level: `Formation`,
+            period: `Centre de formation / jeunes · Intégré vers 13 ans (U17 National)`,
+            colors: { main: `var(--club-red)`, trim: `var(--studio-highlight)` }
+          },
+          {
+            name: `Stade Lavallois (réserve)`,
+            level: `National 3`,
+            period: `Saison 2024–2025 · Passage en N3 sur la fiche FootballDatabase`,
+            colors: { main: `var(--club-orange)`, trim: `var(--studio-highlight)` }
+          },
+          {
+            name: `US Concarneau (réserve)`,
+            level: `Réserve`,
+            period: `Saison 2025–2026 · Club quitté avant sa signature à Plouvorn`,
+            colors: { main: `var(--club-blue)`, trim: `var(--studio-highlight)` }
+          },
+          {
+            name: `AG Plouvorn`,
+            level: `Régional 1`,
+            period: `Depuis juin 2026 · Engagé en R1 Bretagne (saison 2026–2027)`,
+            colors: { main: `var(--club-blue)`, trim: `var(--studio-highlight)` }
+          }
+        ]
+      },
+      {
+        id: `quemere`,
+        name: `Thibaud Quéméré`,
+        age: 28,
+        role: `Milieu défensif`,
+        currentClub: `Paotred Dispount`,
+        clubFilter: `paotred`,
+        confirmedCount: 4,
+        thresholdStatus: `under`,
+        thresholdLabel: `4 clubs · Sous les 5 clubs`,
+        bioNote: `Compte 4 clubs recensés publiquement (sous réserve d'éventuels clubs en catégories jeunes non référencés dans les bases publiques).`,
+        jerseyColors: { main: `var(--club-gold)`, trim: `var(--club-charcoal)` },
+        clubs: [
+          {
+            name: `US Concarneau`,
+            level: `Jusqu'en 2020`,
+            period: `Jusqu'en juillet 2020`,
+            colors: { main: `var(--club-blue)`, trim: `var(--studio-highlight)` }
+          },
+          {
+            name: `Stade Plabennécois`,
+            level: `Seniors`,
+            period: `Juillet 2020 – juillet 2022`,
+            colors: { main: `var(--club-red)`, trim: `var(--studio-highlight)` }
+          },
+          {
+            name: `US Saint-Malo`,
+            level: `Seniors`,
+            period: `Juillet 2022 – 2024`,
+            colors: { main: `var(--club-charcoal)`, trim: `var(--club-gold)` }
+          },
+          {
+            name: `Paotred Dispount (Ergué-Gabéric)`,
+            level: `Régional 1`,
+            period: `Depuis la saison 2024–2025`,
+            colors: { main: `var(--club-gold)`, trim: `var(--club-charcoal)` }
+          }
+        ]
+      }
+    ];
+
+    const SHARED_BRIDGES = [
+      {
+        club: `US Concarneau`,
+        playerIds: [`laurent`, `buon`, `quemere`, `le-roux`],
+        note: `4 joueurs passés par l'USC`
+      },
+      {
+        club: `Paotred Dispount`,
+        playerIds: [`mbock`, `laurent`, `buon`, `quemere`],
+        note: `4 cadres à Ergué-Gabéric`
+      },
+      {
+        club: `Stade Brestois 29`,
+        playerIds: [`mbock`, `buon`, `le-roux`],
+        note: `3 joueurs formés au SB29`
+      },
+      {
+        club: `Stade Plabennécois`,
+        playerIds: [`mbock`, `quemere`],
+        note: `2 parcours à Plabennec`
+      },
+      {
+        club: `US Saint-Malo`,
+        playerIds: [`njoh-eboa`, `quemere`],
+        note: `2 passages à Saint-Malo`
+      },
+      {
+        club: `AG Plouvorn`,
+        playerIds: [`njoh-eboa`, `le-roux`],
+        note: `2 recrues estivales 2026`
+      }
+    ];
+
+    let activeFilter = `all`;
+    let activePlayerId = `mbock`;
+    let activeClubIndex = 0;
+
+    function protectApostropheWords(text) {
+      return text.replace(/([A-Za-zÀ-ÖØ-öø-ÿ]+'[A-Za-zÀ-ÖØ-öø-ÿ]+)/g, `<span class="no-split">$1</span>`);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    function formatSafeText(str) {
+      return protectApostropheWords(escapeHtml(str));
+    }
+
+    function normalizeClubKey(clubName) {
+      if (clubName.indexOf(`Paotred Dispount`) !== -1) return `Paotred Dispount`;
+      if (clubName.indexOf(`US Concarneau`) !== -1) return `US Concarneau`;
+      if (clubName.indexOf(`Stade Brestois 29`) !== -1) return `Stade Brestois 29`;
+      if (clubName.indexOf(`Stade Plabennécois`) !== -1) return `Stade Plabennécois`;
+      if (clubName.indexOf(`US Saint-Malo`) !== -1) return `US Saint-Malo`;
+      if (clubName.indexOf(`AG Plouvorn`) !== -1) return `AG Plouvorn`;
+      return clubName;
+    }
+
+    function getSharedPlayersForClub(clubName, currentPlayerId) {
+      const key = normalizeClubKey(clubName);
+      const found = [];
+      for (let i = 0; i < PLAYERS.length; i++) {
+        const p = PLAYERS[i];
+        if (p.id === currentPlayerId) continue;
+        for (let j = 0; j < p.clubs.length; j++) {
+          if (normalizeClubKey(p.clubs[j].name) === key) {
+            found.push(p.name);
+            break;
+          }
+        }
+      }
+      return found;
+    }
+
+    function buildJerseySvg(idSuffix, mainColor, trimColor, numberLabel, cssClass) {
+      const gradId = `jersey-grad-${idSuffix}`;
+      const shineId = `jersey-shine-${idSuffix}`;
+      return `
+        <svg class="${cssClass}" viewBox="0 0 80 80" aria-hidden="true">
+          <defs>
+            <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${mainColor}" />
+              <stop offset="100%" stop-color="${trimColor}" stop-opacity="0.92" />
+            </linearGradient>
+            <radialGradient id="${shineId}" cx="32%" cy="24%" r="55%">
+              <stop offset="0%" stop-color="var(--studio-highlight)" stop-opacity="0.72" />
+              <stop offset="100%" stop-color="var(--studio-highlight)" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="40" cy="40" r="36" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="2" />
+          <circle cx="40" cy="40" r="32" fill="url(#${gradId})" />
+          <path d="M25 26 L33 22 C36 25 44 25 47 22 L55 26 L62 36 L55 41 L51 36 L51 58 L29 58 L29 36 L25 41 L18 36 Z" fill="var(--surface-container-low)" fill-opacity="0.94" />
+          <path d="M33 22 C36 26 44 26 47 22" fill="none" stroke="${mainColor}" stroke-width="3" stroke-linecap="round" />
+          <text x="40" y="47" text-anchor="middle" font-family="var(--font-headline)" font-weight="900" font-size="14" fill="var(--on-surface)">${escapeHtml(numberLabel)}</text>
+          <circle cx="40" cy="40" r="32" fill="url(#${shineId})" />
+        </svg>
+      `;
+    }
+
+    function buildCrestSvg(idSuffix, mainColor, trimColor, stepNum) {
+      const gradId = `crest-grad-${idSuffix}`;
+      const glossId = `crest-gloss-${idSuffix}`;
+      return `
+        <svg class="club-crest-3d" viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <linearGradient id="${gradId}" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="${mainColor}" />
+              <stop offset="100%" stop-color="${trimColor}" />
+            </linearGradient>
+            <radialGradient id="${glossId}" cx="35%" cy="25%" r="55%">
+              <stop offset="0%" stop-color="var(--studio-highlight)" stop-opacity="0.65" />
+              <stop offset="100%" stop-color="var(--studio-highlight)" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <path d="M32 5 L53 13 V31 C53 45 43 54 32 59 C21 54 11 45 11 31 V13 Z" fill="var(--surface-container-low)" />
+          <path d="M32 9 L49 15.5 V31 C49 42.5 41 50 32 54.5 C23 50 15 42.5 15 31 V15.5 Z" fill="url(#${gradId})" />
+          <rect x="21" y="21" width="22" height="22" rx="11" fill="var(--surface-container-low)" fill-opacity="0.95" />
+          <text x="32" y="36.5" text-anchor="middle" font-family="var(--font-mono)" font-weight="600" font-size="13" fill="var(--on-surface)">${escapeHtml(stepNum)}</text>
+          <path d="M32 9 L49 15.5 V31 C49 42.5 41 50 32 54.5 C23 50 15 42.5 15 31 V15.5 Z" fill="url(#${glossId})" />
+        </svg>
+      `;
+    }
+
+    function getThresholdPillClass(status) {
+      if (status === `over`) return `pill-positive`;
+      if (status === `limit`) return `pill-warning`;
+      return `pill-neutral`;
+    }
+
+    function getFilteredPlayers() {
+      if (activeFilter === `all`) return PLAYERS;
+      if (activeFilter === `paotred`) {
+        return PLAYERS.filter(function(p) { return p.clubFilter === `paotred`; });
+      }
+      if (activeFilter === `plouvorn`) {
+        return PLAYERS.filter(function(p) { return p.clubFilter === `plouvorn`; });
+      }
+      if (activeFilter === `over5`) {
+        return PLAYERS.filter(function(p) { return p.thresholdStatus === `over`; });
+      }
+      return PLAYERS;
+    }
+
+    function getActivePlayer() {
+      for (let i = 0; i < PLAYERS.length; i++) {
+        if (PLAYERS[i].id === activePlayerId) return PLAYERS[i];
+      }
+      return PLAYERS[0];
+    }
+
+    function setFilter(filterKey) {
+      activeFilter = filterKey;
+      const buttons = document.querySelectorAll(`.filter-btn`);
+      for (let i = 0; i < buttons.length; i++) {
+        const btn = buttons[i];
+        btn.setAttribute(`aria-pressed`, btn.getAttribute(`data-filter`) === filterKey ? `true` : `false`);
+      }
+
+      const filtered = getFilteredPlayers();
+      let stillVisible = false;
+      for (let i = 0; i < filtered.length; i++) {
+        if (filtered[i].id === activePlayerId) {
+          stillVisible = true;
+          break;
+        }
+      }
+      if (!stillVisible && filtered.length > 0) {
+        activePlayerId = filtered[0].id;
+        activeClubIndex = 0;
+      }
+      renderAll();
+    }
+
+    function selectPlayer(playerId, shouldScrollToStage) {
+      activePlayerId = playerId;
+      activeClubIndex = 0;
+      renderAll();
+      if (shouldScrollToStage) {
+        const stage = document.getElementById(`club-stage-section`);
+        if (stage) {
+          stage.scrollIntoView({ behavior: `smooth`, block: `start` });
+        }
+      }
+    }
+
+    function selectPlayerAtClub(playerId, clubKeyword) {
+      activePlayerId = playerId;
+      const p = getActivePlayer();
+      activeClubIndex = 0;
+      if (clubKeyword) {
+        const key = normalizeClubKey(clubKeyword);
+        for (let i = 0; i < p.clubs.length; i++) {
+          if (normalizeClubKey(p.clubs[i].name) === key) {
+            activeClubIndex = i;
+            break;
+          }
+        }
+      }
+      renderAll();
+      updateClubSelectionUI(true);
+      const stage = document.getElementById(`club-stage-section`);
+      if (stage) {
+        stage.scrollIntoView({ behavior: `smooth`, block: `start` });
+      }
+    }
+
+    function stepClub(delta) {
+      const player = getActivePlayer();
+      const next = activeClubIndex + delta;
+      if (next < 0 || next >= player.clubs.length) return;
+      activeClubIndex = next;
+      updateClubSelectionUI(true);
+    }
+
+    function selectClubStep(index) {
+      const player = getActivePlayer();
+      if (index < 0 || index >= player.clubs.length) return;
+      activeClubIndex = index;
+      updateClubSelectionUI(true);
+    }
+
+    function renderPlayersGrid() {
+      const container = document.getElementById(`players-grid`);
+      if (!container) return;
+      const list = getFilteredPlayers();
+      let html = ``;
+
+      for (let i = 0; i < list.length; i++) {
+        const p = list[i];
+        const isSelected = p.id === activePlayerId;
+        const badgeCount = p.displayCountText || `${p.confirmedCount} clubs`;
+        const clubPillClass = p.clubFilter === `paotred` ? `pill-primary` : `pill-sky`;
+        const statusPillClass = getThresholdPillClass(p.thresholdStatus);
+
+        html += `
+          <div class="player-card-wrap">
+            <button type="button"
+              class="player-card"
+              aria-pressed="${isSelected ? `true` : `false`}"
+              onclick="selectPlayer('${p.id}', false)">
+              <div class="player-card-top">
+                ${buildJerseySvg(`card-${p.id}`, p.jerseyColors.main, p.jerseyColors.trim, String(p.confirmedCount), `avatar-3d`)}
+                <div class="player-identity">
+                  <h3 class="player-name">${formatSafeText(p.name)}</h3>
+                  <span class="player-meta">${p.age} ans · ${formatSafeText(p.role)}</span>
+                </div>
+              </div>
+              <div class="player-badges">
+                <span class="pill-badge ${clubPillClass}">${formatSafeText(p.currentClub)}</span>
+                <span class="pill-badge ${statusPillClass}">${formatSafeText(p.thresholdLabel)}</span>
+              </div>
+              <div class="player-cta-row">
+                <span>${isSelected ? `Parcours affiché ci-dessous` : `Explorer les ${badgeCount}`}</span>
+                <span aria-hidden="true">${isSelected ? `✓ Actif` : `Voir →`}</span>
+              </div>
+            </button>
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function renderDossierHeader(player) {
+      const el = document.getElementById(`dossier-header`);
+      if (!el) return;
+      const clubPillClass = player.clubFilter === `paotred` ? `pill-primary` : `pill-sky`;
+      const statusPillClass = getThresholdPillClass(player.thresholdStatus);
+
+      el.innerHTML = `
+        ${buildJerseySvg(`dossier-${player.id}`, player.jerseyColors.main, player.jerseyColors.trim, String(player.confirmedCount), `dossier-avatar`)}
+        <div>
+          <div class="dossier-title-row">
+            <h2 class="dossier-name">${formatSafeText(player.name)}</h2>
+            <span class="pill-badge ${clubPillClass}">${formatSafeText(player.currentClub)}</span>
+            <span class="pill-badge ${statusPillClass}">${formatSafeText(player.thresholdLabel)}</span>
+          </div>
+          <div class="player-meta">${player.age} ans · ${formatSafeText(player.role)}</div>
+          <p class="dossier-note">${formatSafeText(player.bioNote)}</p>
+        </div>
+        <div class="dossier-stat-box">
+          <span class="dossier-stat-num">${player.clubs.length}</span>
+          <span class="dossier-stat-lbl">Étapes recensées</span>
+        </div>
+      `;
+    }
+
+    function renderTimelinePills(player) {
+      const el = document.getElementById(`timeline-pills`);
+      if (!el) return;
+      let html = ``;
+      for (let i = 0; i < player.clubs.length; i++) {
+        const club = player.clubs[i];
+        const isCurrent = i === activeClubIndex;
+        const shortLabel = club.name.split(` (`)[0];
+        html += `
+          <button type="button"
+            class="step-pill"
+            data-step-index="${i}"
+            aria-current="${isCurrent ? `step` : `false`}"
+            onclick="selectClubStep(${i})">
+            <span class="step-pill-num">${String(i + 1).padStart(2, `0`)}</span>
+            <span>${formatSafeText(shortLabel)}</span>
+          </button>
+        `;
+      }
+      el.innerHTML = html;
+    }
+
+    function renderClubCarousel(player) {
+      const el = document.getElementById(`club-carousel`);
+      if (!el) return;
+      let html = ``;
+
+      for (let i = 0; i < player.clubs.length; i++) {
+        const club = player.clubs[i];
+        const isActive = i === activeClubIndex;
+        const stepLabel = String(i + 1).padStart(2, `0`);
+        const sharedPeers = getSharedPlayersForClub(club.name, player.id);
+
+        html += `
+          <button type="button"
+            class="club-card ${isActive ? `is-active` : ``}"
+            data-club-index="${i}"
+            onclick="selectClubStep(${i})">
+            <div class="club-card-head">
+              <span class="club-step-tag">Étape ${stepLabel} / ${String(player.clubs.length).padStart(2, `0`)}</span>
+              ${buildCrestSvg(`${player.id}-${i}`, club.colors.main, club.colors.trim, stepLabel)}
+            </div>
+            <h3 class="club-name">${formatSafeText(club.name)}</h3>
+            <div class="club-period-box">
+              <span class="club-period-label">Catégorie / Période repérée</span>
+              <span>${formatSafeText(club.period)}</span>
+            </div>
+            <div class="club-card-foot">
+              <span class="pill-badge pill-secondary">${formatSafeText(club.level)}</span>
+              ${sharedPeers.length > 0 ? `<span class="pill-badge pill-sky">Croisé avec ${formatSafeText(sharedPeers.join(`, `))}</span>` : ``}
+            </div>
+          </button>
+        `;
+      }
+      el.innerHTML = html;
+      el.scrollLeft = 0;
+    }
+
+    function renderPlayerTable(player) {
+      const tbody = document.getElementById(`player-clubs-tbody`);
+      if (!tbody) return;
+      let html = ``;
+      for (let i = 0; i < player.clubs.length; i++) {
+        const club = player.clubs[i];
+        const isRowActive = i === activeClubIndex;
+        html += `
+          <tr class="${isRowActive ? `active-row` : ``}" data-row-index="${i}">
+            <td><strong>#${i + 1}</strong> · ${formatSafeText(club.level)}</td>
+            <td><strong>${formatSafeText(club.name)}</strong></td>
+            <td>${formatSafeText(club.period)}</td>
+            <td>
+              <button type="button" class="row-jump-btn" onclick="selectClubStep(${i})">
+                ${isRowActive ? `Affiché` : `Centrer`}
+              </button>
+            </td>
+          </tr>
+        `;
+      }
+      tbody.innerHTML = html;
+    }
+
+    function updateClubSelectionUI(shouldScrollCard) {
+      const player = getActivePlayer();
+      const total = player.clubs.length;
+      const currentClub = player.clubs[activeClubIndex];
+
+      const prevBtn = document.getElementById(`btn-prev-club`);
+      const nextBtn = document.getElementById(`btn-next-club`);
+      if (prevBtn) prevBtn.disabled = activeClubIndex <= 0;
+      if (nextBtn) nextBtn.disabled = activeClubIndex >= total - 1;
+
+      const counterEl = document.getElementById(`step-counter-label`);
+      if (counterEl && currentClub) {
+        counterEl.innerHTML = `Étape ${activeClubIndex + 1} / ${total} — ${formatSafeText(currentClub.name)}`;
+      }
+
+      const progressEl = document.getElementById(`step-progress-fill`);
+      if (progressEl) {
+        const pct = Math.round(((activeClubIndex + 1) / total) * 100);
+        progressEl.style.width = `${pct}%`;
+      }
+
+      const pills = document.querySelectorAll(`.step-pill`);
+      for (let i = 0; i < pills.length; i++) {
+        const idx = Number(pills[i].getAttribute(`data-step-index`));
+        pills[i].setAttribute(`aria-current`, idx === activeClubIndex ? `step` : `false`);
+      }
+
+      const cards = document.querySelectorAll(`.club-card`);
+      let activeCardEl = null;
+      for (let i = 0; i < cards.length; i++) {
+        const idx = Number(cards[i].getAttribute(`data-club-index`));
+        if (idx === activeClubIndex) {
+          cards[i].classList.add(`is-active`);
+          activeCardEl = cards[i];
+        } else {
+          cards[i].classList.remove(`is-active`);
+        }
+      }
+
+      const rows = document.querySelectorAll(`#player-clubs-tbody tr`);
+      for (let i = 0; i < rows.length; i++) {
+        const idx = Number(rows[i].getAttribute(`data-row-index`));
+        const btn = rows[i].querySelector(`.row-jump-btn`);
+        if (idx === activeClubIndex) {
+          rows[i].classList.add(`active-row`);
+          if (btn) btn.textContent = `Affiché`;
+        } else {
+          rows[i].classList.remove(`active-row`);
+          if (btn) btn.textContent = `Centrer`;
+        }
+      }
+
+      if (shouldScrollCard && activeCardEl) {
+        activeCardEl.scrollIntoView({ behavior: `smooth`, inline: `center`, block: `nearest` });
+      }
+    }
+
+    function renderComparisonBars() {
+      const el = document.getElementById(`comparison-bars`);
+      if (!el) return;
+      let html = ``;
+      for (let i = 0; i < PLAYERS.length; i++) {
+        const p = PLAYERS[i];
+        const widthPct = Math.round((p.clubs.length / 10) * 100);
+        const fillClass = p.thresholdStatus;
+        const isSelected = p.id === activePlayerId;
+        const countLabel = p.id === `njoh-eboa` ? `9+ (10 étapes)` : `${p.confirmedCount} clubs`;
+
+        html += `
+          <button type="button"
+            class="bar-row-btn ${isSelected ? `is-selected` : ``}"
+            onclick="selectPlayer('${p.id}', true)">
+            <span class="bar-player-name">${formatSafeText(p.name)}</span>
+            <span class="lollipop-track" aria-hidden="true">
+              <span class="lollipop-fill ${fillClass}" style="display:block; width:${widthPct}%;"></span>
+            </span>
+            <span class="bar-count">${formatSafeText(countLabel)}</span>
+          </button>
+        `;
+      }
+      el.innerHTML = html;
+    }
+
+    function renderSharedBridges() {
+      const el = document.getElementById(`shared-clubs-list`);
+      if (!el) return;
+      let html = ``;
+      for (let i = 0; i < SHARED_BRIDGES.length; i++) {
+        const bridge = SHARED_BRIDGES[i];
+        let buttonsHtml = ``;
+        for (let j = 0; j < bridge.playerIds.length; j++) {
+          const pid = bridge.playerIds[j];
+          let playerObj = null;
+          for (let k = 0; k < PLAYERS.length; k++) {
+            if (PLAYERS[k].id === pid) {
+              playerObj = PLAYERS[k];
+              break;
+            }
+          }
+          if (!playerObj) continue;
+          buttonsHtml += `
+            <button type="button" class="mini-jump-btn" onclick="selectPlayerAtClub('${playerObj.id}', '${bridge.club}')">
+              ${formatSafeText(playerObj.name)}
+            </button>
+          `;
+        }
+
+        html += `
+          <div class="bridge-item">
+            <div class="bridge-head">
+              <span>${formatSafeText(bridge.club)}</span>
+              <span class="pill-badge pill-secondary">${formatSafeText(bridge.note)}</span>
+            </div>
+            <div class="bridge-players">${buttonsHtml}</div>
+          </div>
+        `;
+      }
+      el.innerHTML = html;
+    }
+
+    function renderAll() {
+      const player = getActivePlayer();
+      renderPlayersGrid();
+      renderDossierHeader(player);
+      renderTimelinePills(player);
+      renderClubCarousel(player);
+      renderPlayerTable(player);
+      renderComparisonBars();
+      renderSharedBridges();
+      updateClubSelectionUI(false);
+    }
+
+    document.addEventListener(`DOMContentLoaded`, function() {
+      renderAll();
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+      const carousel = document.getElementById(`club-carousel`);
+      if (carousel) {
+        carousel.addEventListener(`keydown`, function(evt) {
+          if (evt.key === `ArrowRight`) {
+            evt.preventDefault();
+            stepClub(1);
+          } else if (evt.key === `ArrowLeft`) {
+            evt.preventDefault();
+            stepClub(-1);
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
