@@ -1,17 +1,28 @@
+
+
+
+
+Jakes MARCHAND
+Plus
+
+
+comparateur-radar-infographies
+
+Exporter
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Comparateur Radar 3D — Analyse Interactive</title>
-  <!-- Bibliothèques Chart.js (graphiques Radar) et SheetJS (lecture fichiers Excel/CSV) -->
+  <title>Comparateur Radar 3D & Infographies — Analyse Interactive</title>
+  <!-- Bibliothèques Chart.js (graphiques Radar & Barres/Donuts) et SheetJS (lecture fichiers Excel/CSV) -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <!-- Police arrondie chaleureuse inspirée de l'animation 3D -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
-
   <style>
     :root {
       --sky-top: #dceafe;
@@ -22,51 +33,44 @@
       --muted: #5a6b85;
       --border-light: rgba(255, 255, 255, 0.95);
       --border-edge: #d4e1f5;
-
       /* Couleurs Équipe A & B */
       --blue-main: #2563eb;
       --blue-dark: #1d4ed8;
       --blue-glow: rgba(37, 99, 235, 0.25);
-
       --orange-main: #f97316;
       --orange-dark: #c2410c;
       --orange-glow: rgba(249, 115, 22, 0.25);
-
       --emerald-main: #10b981;
       --emerald-dark: #047857;
+      --red-main: #ef4444;
+      --red-dark: #b91c1c;
       --best-bg: #d1fae5;
       --best-ink: #065f46;
-
       /* Ombres 3D relief style Pixar */
       --pixar-card-shadow:
         0 18px 34px -10px rgba(30, 58, 110, 0.14),
         0 6px 14px -4px rgba(30, 58, 110, 0.08),
         inset 0 2px 3px rgba(255, 255, 255, 1),
         inset 0 -3px 6px rgba(196, 213, 240, 0.45);
-
       --pixar-inset-shadow:
         inset 0 3px 6px rgba(148, 163, 184, 0.22),
         inset 0 -1px 2px rgba(255, 255, 255, 0.9);
-
       --radius-xl: 26px;
       --radius-lg: 18px;
       --radius-md: 14px;
     }
-
     * {
       box-sizing: border-box;
     }
-
     body {
       margin: 0;
       font-family: "Nunito", system-ui, -apple-system, sans-serif;
       background: radial-gradient(circle at 15% 10%, #ffffff 0%, var(--sky-top) 45%, var(--sky-bottom) 100%);
       color: var(--ink);
       line-height: 1.45;
-      padding: 22px 18px 40px;
+      padding: 22px 18px 60px;
       min-height: 100vh;
     }
-
     .app-shell {
       max-width: 1300px;
       margin: 0 auto;
@@ -74,7 +78,6 @@
       flex-direction: column;
       gap: 24px;
     }
-
     /* En-tête 3D sculpté */
     header.hero-3d {
       background: linear-gradient(145deg, #ffffff 0%, #f1f6ff 100%);
@@ -88,13 +91,11 @@
       justify-content: space-between;
       gap: 18px;
     }
-
     .hero-title-group {
       display: flex;
       align-items: center;
       gap: 16px;
     }
-
     .orb-icon {
       width: 56px;
       height: 56px;
@@ -111,7 +112,6 @@
       font-size: 1.65rem;
       flex-shrink: 0;
     }
-
     header.hero-3d h1 {
       margin: 0;
       font-size: 1.6rem;
@@ -120,14 +120,12 @@
       color: #0f172a;
       text-shadow: 0 1px 0 #ffffff;
     }
-
     header.hero-3d p {
       margin: 3px 0 0;
       color: var(--muted);
       font-size: 0.95rem;
       font-weight: 600;
     }
-
     /* Barre d'import Excel en relief */
     .excel-loader-bar {
       background: linear-gradient(145deg, #ffffff 0%, #eef5ff 100%);
@@ -141,14 +139,12 @@
       justify-content: space-between;
       gap: 16px;
     }
-
     .excel-info {
       display: flex;
       align-items: center;
       gap: 14px;
       flex-wrap: wrap;
     }
-
     .btn-3d-excel {
       position: relative;
       display: inline-flex;
@@ -169,7 +165,6 @@
         inset 0 2px 3px rgba(255, 255, 255, 0.65);
       transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
-
     .btn-3d-excel:hover {
       transform: translateY(-2px);
       box-shadow:
@@ -177,7 +172,6 @@
         0 15px 24px -4px rgba(5, 150, 105, 0.45),
         inset 0 2px 3px rgba(255, 255, 255, 0.75);
     }
-
     .btn-3d-excel:active {
       transform: translateY(4px);
       box-shadow:
@@ -185,7 +179,6 @@
         0 5px 10px -2px rgba(5, 150, 105, 0.35),
         inset 0 2px 3px rgba(255, 255, 255, 0.5);
     }
-
     .file-status-pill {
       background: var(--surface-soft);
       border: 1.5px solid var(--border-edge);
@@ -199,7 +192,6 @@
       align-items: center;
       gap: 8px;
     }
-
     .btn-reset-demo {
       background: #ffffff;
       border: 1.5px solid #cbd5e1;
@@ -213,17 +205,14 @@
       box-shadow: 0 3px 0 #cbd5e1;
       transition: all 0.12s ease;
     }
-
     .btn-reset-demo:hover {
       color: var(--ink);
       transform: translateY(-1px);
     }
-
     .btn-reset-demo:active {
       transform: translateY(2px);
       box-shadow: 0 1px 0 #cbd5e1;
     }
-
     /* Panneau de configuration 3D */
     .controls-panel {
       background: linear-gradient(160deg, #ffffff 0%, #f5f9ff 100%);
@@ -235,7 +224,6 @@
       grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
       gap: 24px;
     }
-
     .control-block h2 {
       margin: 0 0 14px;
       font-size: 1.08rem;
@@ -245,7 +233,6 @@
       gap: 10px;
       color: #0f172a;
     }
-
     .step-badge-3d {
       display: inline-flex;
       align-items: center;
@@ -261,13 +248,11 @@
         0 4px 8px rgba(37, 99, 235, 0.35),
         inset 0 2px 2px rgba(255, 255, 255, 0.7);
     }
-
     .selectors-grid {
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
-
     .select-pod {
       background: var(--surface-soft);
       border: 1.5px solid var(--border-edge);
@@ -275,7 +260,6 @@
       padding: 12px 14px;
       box-shadow: var(--pixar-inset-shadow);
     }
-
     .select-pod label {
       display: flex;
       align-items: center;
@@ -284,7 +268,6 @@
       font-weight: 800;
       margin-bottom: 7px;
     }
-
     .orb-dot {
       width: 14px;
       height: 14px;
@@ -292,10 +275,8 @@
       display: inline-block;
       box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.8), 0 2px 4px rgba(0, 0, 0, 0.2);
     }
-
     .orb-a { background: radial-gradient(circle at 30% 30%, #60a5fa, #1d4ed8); }
     .orb-b { background: radial-gradient(circle at 30% 30%, #fdba74, #ea580c); }
-
     select {
       width: 100%;
       padding: 11px 14px;
@@ -309,20 +290,17 @@
       cursor: pointer;
       box-shadow: 0 3px 6px rgba(15, 23, 42, 0.06);
     }
-
     select:focus {
       outline: none;
       border-color: var(--blue-main);
       box-shadow: 0 0 0 4px var(--blue-glow);
     }
-
     .bulk-actions {
       display: flex;
       gap: 10px;
       margin-bottom: 12px;
       flex-wrap: wrap;
     }
-
     .btn-pill-3d {
       padding: 6px 13px;
       font-family: inherit;
@@ -336,12 +314,10 @@
       box-shadow: 0 3px 0 #cbd5e1;
       transition: transform 0.1s ease;
     }
-
     .btn-pill-3d:active {
       transform: translateY(2px);
       box-shadow: 0 1px 0 #cbd5e1;
     }
-
     .checkbox-list {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
@@ -350,7 +326,6 @@
       overflow-y: auto;
       padding: 4px;
     }
-
     .chk-chip {
       display: flex;
       align-items: center;
@@ -366,26 +341,22 @@
       box-shadow: 0 3px 6px rgba(30, 58, 110, 0.06), inset 0 1px 1px #ffffff;
       transition: transform 0.12s ease, border-color 0.12s ease;
     }
-
     .chk-chip:hover {
       transform: translateY(-1px);
       border-color: #93c5fd;
     }
-
     .chk-chip input[type="checkbox"] {
       accent-color: var(--blue-main);
       width: 16px;
       height: 16px;
       cursor: pointer;
     }
-
     .scale-toggle {
       display: flex;
       flex-direction: column;
       gap: 10px;
       margin-bottom: 16px;
     }
-
     .radio-pod {
       display: flex;
       align-items: flex-start;
@@ -398,21 +369,18 @@
       cursor: pointer;
       box-shadow: var(--pixar-inset-shadow);
     }
-
     .radio-pod input {
       margin-top: 3px;
       accent-color: var(--blue-main);
       width: 16px;
       height: 16px;
     }
-
     .radio-pod small {
       display: block;
       color: var(--muted);
       font-size: 0.78rem;
       font-weight: 600;
     }
-
     .btn-3d-primary {
       width: 100%;
       padding: 14px 20px;
@@ -431,7 +399,6 @@
         inset 0 2px 3px rgba(255, 255, 255, 0.7);
       transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
-
     .btn-3d-primary:hover {
       transform: translateY(-2px);
       box-shadow:
@@ -439,7 +406,6 @@
         0 16px 28px -6px rgba(29, 78, 216, 0.5),
         inset 0 2px 3px rgba(255, 255, 255, 0.8);
     }
-
     .btn-3d-primary:active {
       transform: translateY(4px);
       box-shadow:
@@ -447,7 +413,6 @@
         0 6px 12px -4px rgba(29, 78, 216, 0.4),
         inset 0 2px 3px rgba(255, 255, 255, 0.5);
     }
-
     .alert-box {
       display: none;
       background: linear-gradient(145deg, #fff1f2 0%, #ffe4e6 100%);
@@ -459,20 +424,17 @@
       font-weight: 800;
       box-shadow: var(--pixar-card-shadow);
     }
-
     /* Cartes Graphiques 3D */
     .charts-main-grid {
       display: grid;
       grid-template-columns: 1.15fr 1fr;
       gap: 24px;
     }
-
     @media (max-width: 960px) {
       .charts-main-grid {
         grid-template-columns: 1fr;
       }
     }
-
     .chart-card-3d {
       background: linear-gradient(165deg, #ffffff 0%, #f6f9ff 100%);
       border: 2px solid var(--border-light);
@@ -482,21 +444,18 @@
       display: flex;
       flex-direction: column;
     }
-
     .chart-card-3d h3 {
       margin: 0 0 4px;
       font-size: 1.15rem;
       font-weight: 900;
       color: #0f172a;
     }
-
     .chart-subtitle {
       margin: 0 0 16px;
       color: var(--muted);
       font-size: 0.86rem;
       font-weight: 700;
     }
-
     .canvas-stage {
       background: #ffffff;
       border: 1.5px solid var(--border-edge);
@@ -511,20 +470,17 @@
       align-items: center;
       justify-content: center;
     }
-
     .dual-radars {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 16px;
       height: 100%;
     }
-
     @media (max-width: 620px) {
       .dual-radars {
         grid-template-columns: 1fr;
       }
     }
-
     .mini-radar-pod {
       background: #ffffff;
       border: 1.5px solid var(--border-edge);
@@ -535,14 +491,12 @@
       flex-direction: column;
       align-items: center;
     }
-
     .mini-radar-title {
       font-size: 0.96rem;
       font-weight: 900;
       margin-bottom: 8px;
       text-align: center;
     }
-
     /* Tableau comparatif 3D */
     .table-card-3d {
       background: linear-gradient(165deg, #ffffff 0%, #f6f9ff 100%);
@@ -551,13 +505,11 @@
       box-shadow: var(--pixar-card-shadow);
       padding: 22px 24px;
     }
-
     .table-card-3d h3 {
       margin: 0 0 14px;
       font-size: 1.15rem;
       font-weight: 900;
     }
-
     .table-wrap {
       overflow-x: auto;
       background: #ffffff;
@@ -565,19 +517,16 @@
       border: 1.5px solid var(--border-edge);
       box-shadow: var(--pixar-inset-shadow);
     }
-
     table {
       width: 100%;
       border-collapse: collapse;
       font-size: 0.94rem;
     }
-
     th, td {
       padding: 12px 16px;
       border-bottom: 1px solid #e2e8f0;
       text-align: left;
     }
-
     th {
       background: #f1f5fb;
       font-weight: 900;
@@ -586,16 +535,13 @@
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
-
     tr:last-child td {
       border-bottom: none;
     }
-
     td.num, th.num {
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
-
     .best-pill {
       background: linear-gradient(180deg, #dcfce7 0%, #bbf7d0 100%);
       color: var(--best-ink);
@@ -605,6 +551,226 @@
       display: inline-block;
       box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2), inset 0 1px 1px #ffffff;
     }
+
+    /* ===================================================================== */
+    /* NOUVELLE SECTION : SECOND TABLEAU & INFOGRAPHIES PERCUTANTES          */
+    /* ===================================================================== */
+    .section-divider-banner {
+      margin-top: 12px;
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #3b82f6 100%);
+      color: #ffffff;
+      border-radius: var(--radius-xl);
+      padding: 20px 28px;
+      box-shadow:
+        0 14px 28px -8px rgba(30, 58, 138, 0.35),
+        inset 0 2px 3px rgba(255, 255, 255, 0.4);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .section-divider-banner h2 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+    }
+    .section-divider-banner p {
+      margin: 4px 0 0;
+      font-size: 0.92rem;
+      opacity: 0.92;
+      font-weight: 600;
+    }
+    .filter-panel-3d {
+      background: linear-gradient(160deg, #ffffff 0%, #f5f9ff 100%);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--pixar-card-shadow);
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .filter-buttons-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn-zone {
+      padding: 11px 18px;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #cbd5e1;
+      transition: all 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-zone:hover {
+      transform: translateY(-2px);
+    }
+    .btn-zone:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #cbd5e1;
+    }
+    .btn-zone.active-all {
+      background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+      border-color: #1d4ed8;
+      color: #ffffff;
+      box-shadow: 0 4px 0 #1e3a8a;
+    }
+    .btn-zone.active-top {
+      background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
+      border-color: #059669;
+      color: #ffffff;
+      box-shadow: 0 4px 0 #047857;
+    }
+    .btn-zone.active-mid {
+      background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+      border-color: #d97706;
+      color: #ffffff;
+      box-shadow: 0 4px 0 #b45309;
+    }
+    .btn-zone.active-bot {
+      background: linear-gradient(180deg, #f87171 0%, #ef4444 100%);
+      border-color: #dc2626;
+      color: #ffffff;
+      box-shadow: 0 4px 0 #b91c1c;
+    }
+    .zone-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .zone-top { background: #d1fae5; color: #065f46; }
+    .zone-mid { background: #fef3c7; color: #92400e; }
+    .zone-bot { background: #fee2e2; color: #991b1b; }
+
+    /* Grille des cartes d'infographies par équipe */
+    .infographics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 22px;
+    }
+    @media (max-width: 480px) {
+      .infographics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .team-info-card {
+      background: linear-gradient(165deg, #ffffff 0%, #f8fbff 100%);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--pixar-card-shadow);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 0.16s ease;
+    }
+    .team-info-card:hover {
+      transform: translateY(-3px);
+    }
+    .team-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1.5px solid #e2e8f0;
+      padding-bottom: 10px;
+    }
+    .team-rank-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .rank-orb {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #3b82f6 0%, #1d4ed8 100%);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 8px rgba(29, 78, 216, 0.3), inset 0 2px 2px rgba(255,255,255,0.6);
+    }
+    .rank-orb.orb-top { background: linear-gradient(145deg, #34d399 0%, #059669 100%); }
+    .rank-orb.orb-mid { background: linear-gradient(145deg, #fbbf24 0%, #d97706 100%); }
+    .rank-orb.orb-bot { background: linear-gradient(145deg, #f87171 0%, #dc2626 100%); }
+    .team-name-lg {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+    .team-pts-pill {
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      color: #1e40af;
+      font-weight: 900;
+      font-size: 0.88rem;
+      padding: 4px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .mini-charts-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+    .mini-chart-box {
+      background: #ffffff;
+      border: 1.5px solid var(--border-edge);
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      box-shadow: var(--pixar-inset-shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .mini-chart-label {
+      font-size: 0.74rem;
+      font-weight: 900;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+    .mini-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 145px;
+    }
+    .team-stats-strip {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 7px 12px;
+      border: 1px solid var(--border-edge);
+    }
+    .st-win { color: #059669; }
+    .st-draw { color: #d97706; }
+    .st-loss { color: #dc2626; }
   </style>
 </head>
 <body>
@@ -614,12 +780,11 @@
       <div class="hero-title-group">
         <div class="orb-icon" aria-hidden="true">📊</div>
         <div>
-          <h1>Comparateur Radar 3D</h1>
-          <p>Importez un fichier Excel ou comparez deux lignes sur vos indicateurs chiffrés.</p>
+          <h1>Comparateur Radar 3D &amp; Infographies</h1>
+          <p>Importez un fichier Excel, comparez deux équipes en Radar, puis explorez les infographies du classement.</p>
         </div>
       </div>
     </header>
-
     <!-- Barre d'import Excel en haut -->
     <section class="excel-loader-bar" aria-label="Importation de fichier Excel">
       <div class="excel-info">
@@ -635,7 +800,6 @@
         ↺ Revenir au classement intégré
       </button>
     </section>
-
     <!-- Panneau de paramétrage -->
     <section class="controls-panel" aria-label="Paramètres de comparaison">
       <!-- Étape 1 : Deux lignes -->
@@ -652,7 +816,6 @@
           </div>
         </div>
       </div>
-
       <!-- Étape 2 : Critères chiffrés -->
       <div class="control-block">
         <h2><span class="step-badge-3d">2</span> Colonnes chiffrées</h2>
@@ -662,7 +825,6 @@
         </div>
         <div class="checkbox-list" id="metricsCheckboxList"></div>
       </div>
-
       <!-- Étape 3 : Échelle & Animation -->
       <div class="control-block">
         <h2><span class="step-badge-3d">3</span> Échelle &amp; Animation</h2>
@@ -687,9 +849,7 @@
         </button>
       </div>
     </section>
-
     <div class="alert-box" id="alertBox"></div>
-
     <!-- Zone des graphiques Radar -->
     <section class="charts-main-grid">
       <div class="chart-card-3d">
@@ -699,7 +859,6 @@
           <canvas id="radarOverlayCanvas"></canvas>
         </div>
       </div>
-
       <div class="chart-card-3d">
         <h3>Radars Individuels Côte à Côte</h3>
         <p class="chart-subtitle">Profil détaillé de chaque sélection</p>
@@ -719,8 +878,7 @@
         </div>
       </div>
     </section>
-
-    <!-- Tableau récapitulatif -->
+    <!-- Tableau comparatif 1 -->
     <section class="table-card-3d">
       <h3>Tableau comparatif des critères cochés</h3>
       <div class="table-wrap">
@@ -737,6 +895,64 @@
         </table>
       </div>
     </section>
+
+    <!-- ================================================================= -->
+    <!-- SECOND TABLEAU : FILTRE PAR ZONE & INFOGRAPHIES PERCUTANTES       -->
+    <!-- ================================================================= -->
+    <div class="section-divider-banner">
+      <div>
+        <h2>🏆 Tableau de Classement &amp; Infographies par Équipe</h2>
+        <p>Sélectionnez un groupe d'équipes pour afficher le tableau trié et les graphiques dédiés (V/N/D et Buts Pour / Contre).</p>
+      </div>
+      <div class="file-status-pill" id="zoneSummaryPill" style="background: rgba(255,255,255,0.95); color: #1e3a8a;">
+        14 équipes affichées
+      </div>
+    </div>
+
+    <section class="filter-panel-3d" aria-label="Sélection du groupe d'équipes">
+      <div class="filter-buttons-group">
+        <button type="button" class="btn-zone active-all" data-zone="all">
+          <span>🌐</span> Ensemble des équipes
+        </button>
+        <button type="button" class="btn-zone" data-zone="top">
+          <span>🟢</span> Haut de tableau
+        </button>
+        <button type="button" class="btn-zone" data-zone="mid">
+          <span>🟠</span> Milieu de tableau
+        </button>
+        <button type="button" class="btn-zone" data-zone="bot">
+          <span>🔴</span> Bas de tableau
+        </button>
+      </div>
+    </section>
+
+    <!-- Second tableau récapitulatif dans l'ordre du classement -->
+    <section class="table-card-3d">
+      <h3>Second Tableau — Liste des équipes dans l'ordre du classement</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rang</th>
+              <th>Équipe</th>
+              <th>Zone</th>
+              <th class="num">Pts</th>
+              <th class="num">J</th>
+              <th class="num" style="color: #059669;">V</th>
+              <th class="num" style="color: #d97706;">N</th>
+              <th class="num" style="color: #dc2626;">D</th>
+              <th class="num">BP</th>
+              <th class="num">BC</th>
+              <th class="num">Diff</th>
+            </tr>
+          </thead>
+          <tbody id="standingsZoneTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Infographies percutantes par équipe -->
+    <section class="infographics-grid" id="infographicsGrid" aria-label="Infographies par équipe"></section>
   </div>
 
   <script>
@@ -757,7 +973,6 @@
       { Pl: 13, Equipe: "Plougastel FC",        Pts: 4,  Jo: 9, G: 1, N: 1, P: 7, F: 0, Bp: 6,  Bc: 21, Dif: -15, Pe: 0 },
       { Pl: 14, Equipe: "St Brandan Quintin FC",Pts: 2,  Jo: 9, G: 0, N: 2, P: 7, F: 0, Bp: 4,  Bc: 28, Dif: -24, Pe: 0 }
     ];
-
     const KNOWN_LABELS = {
       Pts: "Points",
       Jo: "Joués",
@@ -776,6 +991,8 @@
     let labelColumn = "Equipe";
     let rankColumn = "Pl";
     let numericColumns = [];
+    let currentZoneFilter = "all";
+    let zoneChartInstances = [];
 
     const excelFileInput = document.getElementById("excelFileInput");
     const btnChooseExcel = document.getElementById("btnChooseExcel");
@@ -799,27 +1016,22 @@
         showAlert("Le fichier doit contenir au moins 2 lignes de données exploitables.");
         return false;
       }
-
       const keys = Object.keys(rows[0]).filter((k) => !k.startsWith("__EMPTY"));
       if (keys.length < 4) {
         showAlert("Le tableau doit comporter une colonne d'identification et au moins 3 colonnes chiffrées.");
         return false;
       }
-
-      // 1. Identifier la colonne textuelle principale (ex: Equipe, Nom, Club...)
       let detectedLabelCol = keys.find((k) => {
         const sample = rows[0][k];
         return typeof sample === "string" && isNaN(Number(String(sample).replace(",", ".")));
       });
       if (!detectedLabelCol) detectedLabelCol = keys[0];
 
-      // 2. Identifier une éventuelle colonne de rang/classement (ex: Pl, Rang, Pos, #)
       const rankCandidates = ["pl", "rang", "pos", "position", "classement", "n°", "#"];
       let detectedRankCol = keys.find(
         (k) => k !== detectedLabelCol && rankCandidates.includes(k.trim().toLowerCase())
       ) || null;
 
-      // 3. Normaliser les valeurs numériques et lister les colonnes chiffrées
       const cleanedRows = rows.map((rawRow, idx) => {
         const obj = {};
         obj[detectedLabelCol] = String(rawRow[detectedLabelCol] ?? `Ligne ${idx + 1}`).trim();
@@ -853,24 +1065,22 @@
       labelColumn = detectedLabelCol;
       rankColumn = detectedRankCol;
       numericColumns = detectedNumericCols;
-
       populateSelectors();
       populateMetricCheckboxes(isDefault);
       renderAll();
+      renderInfographicsSection();
       return true;
     }
 
     function populateSelectors() {
       selectRowA.innerHTML = "";
       selectRowB.innerHTML = "";
-
       activeRows.forEach((row, idx) => {
         const prefix = rankColumn && row[rankColumn] !== undefined ? `${row[rankColumn]}. ` : "";
         const text = `${prefix}${row[labelColumn]}`;
         selectRowA.add(new Option(text, idx));
         selectRowB.add(new Option(text, idx));
       });
-
       selectRowA.value = "0";
       selectRowB.value = activeRows.length > 1 ? "1" : "0";
     }
@@ -878,20 +1088,16 @@
     function populateMetricCheckboxes(isDefault) {
       metricsCheckboxList.innerHTML = "";
       const defaultPreferred = ["Pts", "G", "Bp", "Bc", "Dif"];
-
       numericColumns.forEach((col, index) => {
         const chip = document.createElement("label");
         chip.className = "chk-chip";
-
         const cb = document.createElement("input");
         cb.type = "checkbox";
         cb.value = col;
         cb.checked = isDefault ? defaultPreferred.includes(col) : index < 5;
-
         const span = document.createElement("span");
         const friendly = KNOWN_LABELS[col];
         span.textContent = friendly ? `${col} (${friendly})` : col;
-
         chip.appendChild(cb);
         chip.appendChild(span);
         metricsCheckboxList.appendChild(chip);
@@ -912,7 +1118,6 @@
       return metrics.map((col) => {
         const rawVal = Number(row[col]) || 0;
         if (mode === "raw") return rawVal;
-
         const values = activeRows.map((r) => Number(r[col]) || 0);
         const minVal = Math.min(...values);
         const maxVal = Math.max(...values);
@@ -936,7 +1141,6 @@
         pointHoverRadius: 7,
         borderWidth: 3
       };
-
       const dsB = {
         label: nameB,
         data: seriesB,
@@ -950,7 +1154,6 @@
         pointHoverRadius: 7,
         borderWidth: 3
       };
-
       let datasets = [dsA, dsB];
       if (singleMode === "A") datasets = [dsA];
       if (singleMode === "B") datasets = [dsB];
@@ -961,10 +1164,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          animation: {
-            duration: 850,
-            easing: "easeOutBack"
-          },
+          animation: { duration: 850, easing: "easeOutBack" },
           scales: {
             r: {
               min: mode === "normalized" ? 0 : undefined,
@@ -1019,17 +1219,13 @@
       const nameB = rowB[labelColumn];
       document.getElementById("thRowA").textContent = nameA;
       document.getElementById("thRowB").textContent = nameB;
-
       const tbody = document.getElementById("comparisonTableBody");
       tbody.innerHTML = "";
-
       const lowerIsBetter = new Set(["Bc", "P", "F", "Pe"]);
-
       metrics.forEach((col) => {
         const valA = Number(rowA[col]) || 0;
         const valB = Number(rowB[col]) || 0;
         const diff = Number((valA - valB).toFixed(2));
-
         let aWins = false;
         let bWins = false;
         if (valA !== valB) {
@@ -1041,7 +1237,6 @@
             bWins = valB > valA;
           }
         }
-
         const labelText = KNOWN_LABELS[col] ? `<strong>${col}</strong> — ${KNOWN_LABELS[col]}` : `<strong>${col}</strong>`;
         const tr = document.createElement("tr");
         tr.innerHTML = `
@@ -1058,7 +1253,6 @@
       alertBox.style.display = "block";
       alertBox.textContent = "⚠️ " + msg;
     }
-
     function hideAlert() {
       alertBox.style.display = "none";
     }
@@ -1070,13 +1264,11 @@
         return;
       }
       hideAlert();
-
       const rowA = activeRows[Number(selectRowA.value)] || activeRows[0];
       const rowB = activeRows[Number(selectRowB.value)] || activeRows[1];
       const nameA = rowA[labelColumn];
       const nameB = rowB[labelColumn];
       const mode = getScaleMode();
-
       const labels = selectedMetrics.map((m) => KNOWN_LABELS[m] || m);
       const rawA = selectedMetrics.map((m) => Number(rowA[m]) || 0);
       const rawB = selectedMetrics.map((m) => Number(rowB[m]) || 0);
@@ -1098,30 +1290,256 @@
         document.getElementById("radarOverlayCanvas"),
         buildRadarConfig(labels, seriesA, seriesB, rawA, rawB, nameA, nameB, mode, null)
       );
-
       chartA = new Chart(
         document.getElementById("radarACanvas"),
         buildRadarConfig(labels, seriesA, seriesB, rawA, rawB, nameA, nameB, mode, "A")
       );
-
       chartB = new Chart(
         document.getElementById("radarBCanvas"),
         buildRadarConfig(labels, seriesA, seriesB, rawA, rawB, nameA, nameB, mode, "B")
       );
-
       updateComparisonTable(rowA, rowB, selectedMetrics);
     }
+
+    // =========================================================================
+    // LOGIQUE DU SECOND TABLEAU ET DES INFOGRAPHIES PAR ÉQUIPE
+    // =========================================================================
+    function getZoneInfo(rank, total) {
+      const topLimit = Math.ceil(total / 3);
+      const midLimit = Math.ceil((2 * total) / 3);
+      if (rank <= topLimit) {
+        return { key: "top", label: "Haut", badgeClass: "zone-top", orbClass: "orb-top" };
+      } else if (rank <= midLimit) {
+        return { key: "mid", label: "Milieu", badgeClass: "zone-mid", orbClass: "orb-mid" };
+      } else {
+        return { key: "bot", label: "Bas", badgeClass: "zone-bot", orbClass: "orb-bot" };
+      }
+    }
+
+    function renderInfographicsSection() {
+      // Détruire les anciennes instances Chart.js de la grille
+      zoneChartInstances.forEach((c) => c.destroy());
+      zoneChartInstances = [];
+
+      // Trier les équipes dans l'ordre du classement
+      const sorted = [...activeRows].sort((a, b) => {
+        if (rankColumn && a[rankColumn] !== undefined && b[rankColumn] !== undefined) {
+          return Number(a[rankColumn]) - Number(b[rankColumn]);
+        }
+        if (a.Pts !== undefined && b.Pts !== undefined) {
+          return Number(b.Pts) - Number(a.Pts);
+        }
+        return 0;
+      });
+
+      const total = sorted.length;
+      const enriched = sorted.map((row, idx) => {
+        const rank = rankColumn && row[rankColumn] !== undefined ? Number(row[rankColumn]) : idx + 1;
+        return { row, rank, zone: getZoneInfo(rank, total) };
+      });
+
+      const filtered = enriched.filter((item) => {
+        if (currentZoneFilter === "all") return true;
+        return item.zone.key === currentZoneFilter;
+      });
+
+      // Mettre à jour le badge de compteur
+      const zoneNames = {
+        all: "Ensemble du classement",
+        top: "Haut de tableau",
+        mid: "Milieu de tableau",
+        bot: "Bas de tableau"
+      };
+      document.getElementById("zoneSummaryPill").textContent =
+        `${zoneNames[currentZoneFilter]} • ${filtered.length} équipe${filtered.length > 1 ? "s" : ""}`;
+
+      // 1. Remplir le second tableau
+      const tbody = document.getElementById("standingsZoneTableBody");
+      tbody.innerHTML = "";
+      filtered.forEach(({ row, rank, zone }) => {
+        const g = Number(row.G ?? row.V ?? 0);
+        const n = Number(row.N ?? 0);
+        const p = Number(row.P ?? row.D ?? 0);
+        const bp = Number(row.Bp ?? row.BP ?? 0);
+        const bc = Number(row.Bc ?? row.BC ?? 0);
+        const pts = row.Pts !== undefined ? row.Pts : "-";
+        const jo = row.Jo !== undefined ? row.Jo : (g + n + p);
+        const dif = row.Dif !== undefined ? row.Dif : (bp - bc);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>#${rank}</strong></td>
+          <td><strong>${row[labelColumn]}</strong></td>
+          <td><span class="zone-badge ${zone.badgeClass}">${zone.label}</span></td>
+          <td class="num"><strong>${pts}</strong></td>
+          <td class="num">${jo}</td>
+          <td class="num" style="color: #059669; font-weight: 800;">${g}</td>
+          <td class="num" style="color: #d97706; font-weight: 800;">${n}</td>
+          <td class="num" style="color: #dc2626; font-weight: 800;">${p}</td>
+          <td class="num" style="color: #2563eb; font-weight: 800;">${bp}</td>
+          <td class="num" style="color: #ef4444; font-weight: 800;">${bc}</td>
+          <td class="num"><strong>${dif > 0 ? "+" + dif : dif}</strong></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // 2. Générer les infographies percutantes par équipe
+      const grid = document.getElementById("infographicsGrid");
+      grid.innerHTML = "";
+
+      filtered.forEach(({ row, rank, zone }, idx) => {
+        const name = row[labelColumn];
+        const g = Number(row.G ?? row.V ?? 0);
+        const n = Number(row.N ?? 0);
+        const p = Number(row.P ?? row.D ?? 0);
+        const bp = Number(row.Bp ?? row.BP ?? 0);
+        const bc = Number(row.Bc ?? row.BC ?? 0);
+        const pts = row.Pts !== undefined ? row.Pts : 0;
+        const dif = bp - bc;
+
+        const card = document.createElement("article");
+        card.className = "team-info-card";
+        const vndId = `chart-vnd-${idx}`;
+        const goalsId = `chart-goals-${idx}`;
+
+        card.innerHTML = `
+          <div class="team-card-header">
+            <div class="team-rank-title">
+              <div class="rank-orb ${zone.orbClass}">${rank}</div>
+              <div>
+                <div class="team-name-lg">${name}</div>
+                <span class="zone-badge ${zone.badgeClass}">${zone.label} de tableau</span>
+              </div>
+            </div>
+            <div class="team-pts-pill">${pts} pts</div>
+          </div>
+
+          <div class="mini-charts-row">
+            <div class="mini-chart-box">
+              <div class="mini-chart-label">V / N / D</div>
+              <div class="mini-canvas-wrap">
+                <canvas id="${vndId}"></canvas>
+              </div>
+            </div>
+            <div class="mini-chart-box">
+              <div class="mini-chart-label">Buts Marqués vs Encaissés</div>
+              <div class="mini-canvas-wrap">
+                <canvas id="${goalsId}"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="team-stats-strip">
+            <span class="st-win">V : ${g}</span>
+            <span class="st-draw">N : ${n}</span>
+            <span class="st-loss">D : ${p}</span>
+            <span>Diff : <strong>${dif > 0 ? "+" + dif : dif}</strong></span>
+          </div>
+        `;
+        grid.appendChild(card);
+
+        // Graphique 1 : Victoires (vert), Nuls (orange), Défaites (rouge)
+        const vndChart = new Chart(document.getElementById(vndId), {
+          type: "doughnut",
+          data: {
+            labels: ["Victoires", "Nuls", "Défaites"],
+            datasets: [{
+              data: [g, n, p],
+              backgroundColor: ["#10b981", "#f97316", "#ef4444"],
+              borderColor: "#ffffff",
+              borderWidth: 2,
+              hoverOffset: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "52%",
+            plugins: {
+              legend: {
+                display: true,
+                position: "bottom",
+                labels: {
+                  boxWidth: 10,
+                  font: { family: "Nunito", size: 10, weight: "800" },
+                  padding: 6
+                }
+              },
+              tooltip: {
+                backgroundColor: "rgba(15, 23, 42, 0.92)",
+                titleFont: { family: "Nunito", weight: "800" },
+                bodyFont: { family: "Nunito", weight: "700" }
+              }
+            }
+          }
+        });
+
+        // Graphique 2 : Buts marqués (bleu/vert) vs Buts encaissés (rouge)
+        const goalsChart = new Chart(document.getElementById(goalsId), {
+          type: "bar",
+          data: {
+            labels: ["Marqués", "Encaissés"],
+            datasets: [{
+              label: "Buts",
+              data: [bp, bc],
+              backgroundColor: ["#2563eb", "#ef4444"],
+              borderRadius: 8,
+              borderSkipped: false
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  precision: 0,
+                  font: { family: "Nunito", size: 10, weight: "700" }
+                },
+                grid: { color: "rgba(148, 163, 184, 0.2)" }
+              },
+              x: {
+                ticks: {
+                  font: { family: "Nunito", size: 10, weight: "800" }
+                },
+                grid: { display: false }
+              }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: "rgba(15, 23, 42, 0.92)",
+                titleFont: { family: "Nunito", weight: "800" },
+                bodyFont: { family: "Nunito", weight: "700" }
+              }
+            }
+          }
+        });
+
+        zoneChartInstances.push(vndChart, goalsChart);
+      });
+    }
+
+    // Écouteurs des boutons de zone (Ensemble / Haut / Milieu / Bas)
+    document.querySelectorAll(".btn-zone").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentZoneFilter = btn.dataset.zone;
+        document.querySelectorAll(".btn-zone").forEach((b) => {
+          b.classList.remove("active-all", "active-top", "active-mid", "active-bot");
+        });
+        btn.classList.add(`active-${currentZoneFilter}`);
+        renderInfographicsSection();
+      });
+    });
 
     // Gestion du bouton d'import Excel / CSV
     btnChooseExcel.addEventListener("click", () => {
       excelFileInput.value = "";
       excelFileInput.click();
     });
-
     excelFileInput.addEventListener("change", (event) => {
       const file = event.target.files[0];
       if (!file) return;
-
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
@@ -1130,7 +1548,6 @@
           const firstSheetName = workbook.SheetNames[0];
           const worksheet = workbook.Sheets[firstSheetName];
           const jsonRows = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
-
           if (analyzeDataset(jsonRows, false)) {
             fileStatusLabel.innerHTML = `<span>✅</span> Fichier chargé : <strong>${file.name}</strong> (${activeRows.length} lignes)`;
             btnResetDemo.style.display = "inline-block";
@@ -1141,23 +1558,19 @@
       };
       reader.readAsArrayBuffer(file);
     });
-
     btnResetDemo.addEventListener("click", () => {
       analyzeDataset(DEFAULT_STANDINGS, true);
       fileStatusLabel.innerHTML = `<span>📋</span> Source active : Classement Régionale (9 matchs • 14 équipes)`;
       btnResetDemo.style.display = "none";
     });
-
     btnCheckAll.addEventListener("click", () => {
       metricsCheckboxList.querySelectorAll("input[type='checkbox']").forEach((cb) => (cb.checked = true));
       renderAll();
     });
-
     btnUncheckAll.addEventListener("click", () => {
       metricsCheckboxList.querySelectorAll("input[type='checkbox']").forEach((cb) => (cb.checked = false));
       renderAll();
     });
-
     btnGenerate.addEventListener("click", renderAll);
     selectRowA.addEventListener("change", renderAll);
     selectRowB.addEventListener("change", renderAll);
@@ -1171,3 +1584,4 @@
   </script>
 </body>
 </html>
+
